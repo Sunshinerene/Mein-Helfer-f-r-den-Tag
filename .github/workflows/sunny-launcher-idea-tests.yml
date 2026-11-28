@@ -73,3 +73,26 @@ jobs:
             sunny-launcher-idea/build/test-results/testDebugUnitTest/
             sunny-launcher-idea/build/reports/lint-results-debug.*
           if-no-files-found: warn
+      - name: Create isolated debug-signed test APK
+        run: |
+          set -euo pipefail
+          APK=sunny-launcher-idea/build/outputs/apk/debug/sunny-launcher-idea-debug-unsigned.apk
+          TOOLS="$ANDROID_HOME/build-tools/35.0.0"
+          KEYDIR=$(mktemp -d)
+          trap 'rm -rf "$KEYDIR"' EXIT
+          umask 077
+          keytool -genkeypair -keystore "$KEYDIR/launcher-test.p12" -storetype PKCS12 -storepass android -keypass android -alias launcher-test -keyalg RSA -keysize 2048 -validity 3650 -dname "CN=Sunny Launcher Prototype Debug"
+          mkdir -p launcher-test-output
+          "$TOOLS/zipalign" -P 16 -f 4 "$APK" "$KEYDIR/aligned.apk"
+          "$TOOLS/apksigner" sign --ks "$KEYDIR/launcher-test.p12" --ks-key-alias launcher-test --ks-pass pass:android --key-pass pass:android --out launcher-test-output/sunny-launcher-v0.1-test.apk "$KEYDIR/aligned.apk"
+          "$TOOLS/apksigner" verify --verbose --print-certs launcher-test-output/sunny-launcher-v0.1-test.apk > launcher-test-output/signature.txt
+          "$TOOLS/zipalign" -c -P 16 4 launcher-test-output/sunny-launcher-v0.1-test.apk
+          python3 sunny-launcher-idea/tools/verify_apk.py launcher-test-output/sunny-launcher-v0.1-test.apk --build-tools "$TOOLS"
+          "$TOOLS/aapt" dump badging launcher-test-output/sunny-launcher-v0.1-test.apk > launcher-test-output/badging.txt
+          "$TOOLS/aapt" dump permissions launcher-test-output/sunny-launcher-v0.1-test.apk > launcher-test-output/permissions.txt
+          (cd launcher-test-output && sha256sum sunny-launcher-v0.1-test.apk > sha256.txt)
+      - uses: actions/upload-artifact@v5
+        with:
+          name: Sunny-Launcher-v0.1-debug-signed
+          path: launcher-test-output/
+          if-no-files-found: error
