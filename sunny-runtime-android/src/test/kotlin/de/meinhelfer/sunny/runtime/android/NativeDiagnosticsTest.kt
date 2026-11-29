@@ -1,9 +1,17 @@
 package de.meinhelfer.sunny.runtime.android
 
+import de.meinhelfer.sunny.core.FallbackReason
 import de.meinhelfer.sunny.core.LocalRuntimeException
 import de.meinhelfer.sunny.core.LocalRuntimeFailure
 import de.meinhelfer.sunny.core.ManagedLocalRuntime
 import de.meinhelfer.sunny.core.NanoClock
+import de.meinhelfer.sunny.core.Reply
+import de.meinhelfer.sunny.core.RequestType
+import de.meinhelfer.sunny.core.Route
+import de.meinhelfer.sunny.core.RoutingContext
+import de.meinhelfer.sunny.core.SunnyOrchestrator
+import de.meinhelfer.sunny.core.SunnyRequest
+import de.meinhelfer.sunny.core.SunnyResponse
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.util.concurrent.CountDownLatch
@@ -145,12 +153,90 @@ class NativeDiagnosticsTest {
         f.access.withExclusive { assertFalse(it.isQuarantined) }
     }
 
+    @Test
+    fun normalizesTerminalLfWithDiagnosticsWhileKeepingRawPreview() = runBlocking {
+        val cases = listOf(
+            Triple("ACK", "ACK", Reply.LocalAcknowledgement),
+            Triple("ACK\n", "ACK\\n", Reply.LocalAcknowledgement),
+            Triple("CLARIFY", "CLARIFY", Reply.LocalClarification),
+            Triple("CLARIFY\n", "CLARIFY\\n", Reply.LocalClarification),
+            Triple("CLARIFY\\n", "CLARIFY\\n", Reply.RuleResponse),
+        )
+        for ((raw, preview, reply) in cases) {
+            val f = Fixture()
+            f.raw = raw
+            val fallback = if (reply == Reply.RuleResponse) FallbackReason.InvalidModelOutput else null
+            assertEquals(SunnyResponse.Completed(Route.OnDevice, reply, fallback), f.respond())
+            val snapshot = f.trace.snapshot()
+            assertEquals(preview, snapshot.untrustedPreview)
+            assertEquals(DiagnosticStatus.SingleText, snapshot.steps.getValue(DiagnosticPhase.ResponseFormat).status)
+            assertEquals(DiagnosticStatus.Completed, snapshot.steps.getValue(DiagnosticPhase.Cleanup).status)
+            assertEquals(1, f.sends)
+        }
+    }
+
+    @Test
+    fun rejectsMultipartToolAndChannelResponsesEvenWithMatchingPreview() = runBlocking {
+        // Tool calls and channel payloads share the same structured flag.
+        val cases = listOf(2 to false, 1 to true)
+        for ((contentCount, structured) in cases) {
+            val f = Fixture()
+            f.raw = "ACK\n"
+            f.contentCount = contentCount
+            f.structured = structured
+            assertEquals(
+                SunnyResponse.Completed(Route.OnDevice, Reply.RuleResponse, FallbackReason.InvalidModelOutput),
+                f.respond(),
+            )
+            val snapshot = f.trace.snapshot()
+            assertEquals("ACK\\n", snapshot.untrustedPreview)
+            assertEquals(DiagnosticStatus.Structured, snapshot.steps.getValue(DiagnosticPhase.ResponseFormat).status)
+            assertEquals(DiagnosticStatus.Completed, snapshot.steps.getValue(DiagnosticPhase.Cleanup).status)
+        }
+    }
+
+    @Test
+    fun cleanupFailurePreventsLfClassificationAndQuarantinesAccess() = runBlocking {
+        val f = Fixture()
+        f.raw = "ACK\n"
+        f.failAt = DiagnosticPhase.Cleanup
+        assertEquals(
+            SunnyResponse.Completed(Route.OnDevice, Reply.RuleResponse, FallbackReason.ModelFailed),
+            f.respond(),
+        )
+        val snapshot = f.trace.snapshot()
+        assertEquals("ACK\\n", snapshot.untrustedPreview)
+        assertEquals(DiagnosticStatus.Failed, snapshot.steps.getValue(DiagnosticPhase.Cleanup).status)
+        assertTrue(snapshot.quarantined)
+        assertEquals(ModelAccessFailure.Quarantined, expectFailure<ModelAccessException> { f.access.acquire() }.code)
+        assertEquals(1, f.sends)
+    }
+
+    @Test
+    fun deadlinePreventsLfClassificationButKeepsPreviewAndCleansUp() = runBlocking {
+        val f = Fixture()
+        f.raw = "CLARIFY\n"
+        f.onSend = { f.now = 100 }
+        assertEquals(
+            SunnyResponse.Completed(Route.OnDevice, Reply.RuleResponse, FallbackReason.ModelFailed),
+            f.respond(),
+        )
+        val snapshot = f.trace.snapshot()
+        assertEquals("CLARIFY\\n", snapshot.untrustedPreview)
+        assertEquals(DiagnosticStatus.Completed, snapshot.steps.getValue(DiagnosticPhase.Cleanup).status)
+        assertFalse(snapshot.quarantined)
+        f.access.acquire().close()
+    }
+
     private inner class Fixture {
         val model = temp.newFile()
         val access = ModelAccess()
         @Volatile var now = 0L
         val trace = NativeDiagnostics(NanoClock { now })
         var sends = 0
+        var raw = "ACK"
+        var contentCount = 1
+        var structured = false
         var failAt: DiagnosticPhase? = null
         var onSend: () -> Unit = {}
         val header = ByteBuffer.allocate(64).order(ByteOrder.LITTLE_ENDIAN).apply {
@@ -179,11 +265,11 @@ class NativeDiagnosticsTest {
                                 reached(DiagnosticPhase.Generate)
                                 now += 7
                                 onSend()
-                                "ACK"
+                                raw
                             }
                             return diagnostics.measure(DiagnosticPhase.ResponseFormat, { it.format }) {
                                 diagnostics.capture(text)
-                                ClassificationResponse(1, text, structured = false)
+                                ClassificationResponse(contentCount, text.takeIf { contentCount == 1 }, structured)
                             }.text
                         }
 
@@ -199,6 +285,10 @@ class NativeDiagnosticsTest {
         private val runtime = ManagedLocalRuntime(backend, 100, NanoClock { now })
 
         suspend fun run() = trace.measure(DiagnosticPhase.Runtime) { runtime.generate("synthetic fixture") }
+
+        suspend fun respond() = SunnyOrchestrator(localRuntime = runtime).respond(
+            SunnyRequest(RequestType.Language, "synthetic fixture", RoutingContext(localReady = true)),
+        )
     }
 
     private inline fun <reified T : Throwable> expectFailure(block: () -> Unit): T {

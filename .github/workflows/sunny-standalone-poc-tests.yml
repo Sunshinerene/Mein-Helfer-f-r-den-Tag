@@ -2,7 +2,7 @@ name: Sunny Standalone POC Tests
 on:
   workflow_dispatch:
   push:
-    branches: [codex/sunny-standalone-s2, entwicklung/sunny-v03-avatar, entwicklung/sunny-v04-brain, codex/sunny-brain-native-diagnostics]
+    branches: [codex/sunny-standalone-s2, entwicklung/sunny-v03-avatar, entwicklung/sunny-v04-brain, codex/sunny-brain-native-diagnostics, codex/sunny-brain-native-lf-fix]
     paths:
       - 'sunny-standalone-poc/**'
       - 'sunny-core/**'
@@ -39,17 +39,18 @@ jobs:
       - name: Standalone tests and APK
         run: gradle -p sunny-standalone-poc --no-parallel --max-workers=2 clean testDebugUnitTest assembleDebug
       - name: Diagnostic adapter tests
-        if: github.ref == 'refs/heads/codex/sunny-brain-native-diagnostics' || github.ref == 'refs/heads/entwicklung/sunny-v04-brain'
+        if: github.ref == 'refs/heads/codex/sunny-brain-native-lf-fix' || github.ref == 'refs/heads/codex/sunny-brain-native-diagnostics' || github.ref == 'refs/heads/entwicklung/sunny-v04-brain'
         run: gradle -p sunny-standalone-poc --no-parallel --max-workers=2 :sunny-runtime-android:testDebugUnitTest :sunny-runtime-android:testReleaseUnitTest
       - name: Verify JUnit results
         run: |
           python3 - <<'PY'
           import os, pathlib, xml.etree.ElementTree as ET
           minimum = 57 if os.environ.get('GITHUB_REF') == 'refs/heads/entwicklung/sunny-v04-brain' else 36
-          diagnostic = os.environ.get('GITHUB_REF') in ('refs/heads/codex/sunny-brain-native-diagnostics', 'refs/heads/entwicklung/sunny-v04-brain')
+          fix = os.environ.get('GITHUB_REF') in ('refs/heads/codex/sunny-brain-native-lf-fix', 'refs/heads/entwicklung/sunny-v04-brain')
+          diagnostic = fix or os.environ.get('GITHUB_REF') in ('refs/heads/codex/sunny-brain-native-diagnostics', 'refs/heads/entwicklung/sunny-v04-brain')
           suites = [('sunny-core/build/test-results/test',131),('sunny-standalone-poc/build/test-results/testDebugUnitTest',59 if diagnostic else minimum)]
           if diagnostic:
-              suites += [('sunny-runtime-android/build/test-results/testDebugUnitTest',21),('sunny-runtime-android/build/test-results/testReleaseUnitTest',21)]
+              suites += [('sunny-runtime-android/build/test-results/testDebugUnitTest',29 if fix else 21),('sunny-runtime-android/build/test-results/testReleaseUnitTest',29 if fix else 21)]
           for directory, expected in suites:
               files = list(pathlib.Path(directory).glob('TEST-*.xml'))
               assert files, directory
@@ -58,10 +59,10 @@ jobs:
                   root=ET.parse(f).getroot()
                   for k in totals: totals[k]+=int(root.get(k,0))
               print(directory,totals)
-              assert totals['tests'] >= expected and not any(totals[k] for k in ('failures','errors','skipped'))
+              assert (totals['tests'] == expected if fix else totals['tests'] >= expected) and not any(totals[k] for k in ('failures','errors','skipped'))
           PY
       - name: Verify v0.3 media inventory
-        if: github.ref == 'refs/heads/entwicklung/sunny-v03-avatar' || github.ref == 'refs/heads/entwicklung/sunny-v04-brain' || github.ref == 'refs/heads/codex/sunny-brain-native-diagnostics'
+        if: github.ref == 'refs/heads/codex/sunny-brain-native-lf-fix' || github.ref == 'refs/heads/entwicklung/sunny-v03-avatar' || github.ref == 'refs/heads/entwicklung/sunny-v04-brain' || github.ref == 'refs/heads/codex/sunny-brain-native-diagnostics'
         run: |
           python3 - <<'PY'
           import pathlib, hashlib, struct
@@ -84,8 +85,8 @@ jobs:
           "$TOOLS/aapt" dump permissions "$APK" > sunny-poc-evidence/permissions.txt
           "$TOOLS/aapt" dump xmltree "$APK" AndroidManifest.xml > sunny-poc-evidence/manifest.txt
           grep -F "package: name='de.meinhelfer.sunny.devtools'" sunny-poc-evidence/badging.txt
-          if [[ "$GITHUB_REF" == "refs/heads/entwicklung/sunny-v03-avatar" || "$GITHUB_REF" == "refs/heads/entwicklung/sunny-v04-brain" || "$GITHUB_REF" == "refs/heads/codex/sunny-brain-native-diagnostics" ]]; then
-            if [[ "$GITHUB_REF" == "refs/heads/entwicklung/sunny-v04-brain" ]]; then
+          if [[ "$GITHUB_REF" == "refs/heads/codex/sunny-brain-native-lf-fix" || "$GITHUB_REF" == "refs/heads/entwicklung/sunny-v03-avatar" || "$GITHUB_REF" == "refs/heads/entwicklung/sunny-v04-brain" || "$GITHUB_REF" == "refs/heads/codex/sunny-brain-native-diagnostics" ]]; then
+            if [[ "$GITHUB_REF" == "refs/heads/codex/sunny-brain-native-lf-fix" || "$GITHUB_REF" == "refs/heads/entwicklung/sunny-v04-brain" ]]; then
               grep -F "versionCode='5' versionName='0.4.1-devtools'" sunny-poc-evidence/badging.txt
             elif [[ "$GITHUB_REF" == "refs/heads/codex/sunny-brain-native-diagnostics" ]]; then
               grep -F "versionCode='4' versionName='0.4-devtools'" sunny-poc-evidence/badging.txt
@@ -110,12 +111,15 @@ jobs:
           grep -F 'CN=Android Debug' sunny-poc-evidence/signature.txt
           "$TOOLS/zipalign" -c -P 16 4 "$APK"
           sha256sum "$APK" | tee sunny-poc-evidence/sha256.txt
-          if [[ "$GITHUB_REF" == "refs/heads/codex/sunny-brain-native-diagnostics" ]]; then
+          if [[ "$GITHUB_REF" == "refs/heads/codex/sunny-brain-native-lf-fix" ]]; then
+            git diff --exit-code 7650797292821eea89adb7504563cf124e525d8c -- app sunny-core sunny-standalone-poc settings.gradle.kts build.gradle.kts .github/workflows/sunny-devtools-signing.yml
+            git diff --exit-code 4b934a8a9bbb87deb1a6d2489b6bb9c2a3ed5440 -- . ':(exclude).github/workflows/sunny-standalone-poc-tests.yml'
+          elif [[ "$GITHUB_REF" == "refs/heads/codex/sunny-brain-native-diagnostics" ]]; then
             git diff --exit-code 64ab6c9ec230e2f05a64da7491fe3303ef793b0b -- app sunny-core settings.gradle.kts build.gradle.kts .github/workflows/sunny-devtools-signing.yml
             git diff --exit-code 5f38e1ca2fa967ba169afa2bbd3647f33b5beb6d -- . ':(exclude).github/workflows/sunny-standalone-poc-tests.yml'
           elif [[ "$GITHUB_REF" == "refs/heads/entwicklung/sunny-v04-brain" ]]; then
             git diff --exit-code a29d32ff5d5ceee7d00e5d851b2e33a7ddcc30db -- app sunny-core settings.gradle.kts build.gradle.kts
-            git diff --exit-code 5f38e1ca2fa967ba169afa2bbd3647f33b5beb6d -- sunny-runtime-android
+            git diff --exit-code 4b934a8a9bbb87deb1a6d2489b6bb9c2a3ed5440 -- sunny-runtime-android
           else
             git diff --exit-code 45fe34dc5b7bc513885712563c8c00311f86ae0a -- app sunny-core settings.gradle.kts build.gradle.kts
           fi
