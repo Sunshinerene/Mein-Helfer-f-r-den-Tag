@@ -1,0 +1,41 @@
+name: MH01 MH02 independent comparator tests
+on:
+  push:
+    branches: [diagnose/mh01-mh02-independent-tests]
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - id: MH01
+            sha: 57d6cf8f866e5bdcdcd791ad8dcdd4310fe57fb5
+            path: tools/work02/test_mh01_einnahmeprotokoll.py
+            blob: 08f9451b5c19b1e97e050972bcc633af92031688
+          - id: MH02
+            sha: ace521b06050f559964e50fc4d480063a80c6911
+            path: tools/work02/test_mh02_importzuordnung.py
+            blob: df1a386f06e9e1840ecd14eb717ef52971232a9e
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.sha }}
+          persist-credentials: false
+      - name: Verify pinned source and execute self-tests
+        shell: bash
+        env:
+          EXPECTED: ${{ matrix.sha }}
+          SCRIPT: ${{ matrix.path }}
+          BLOB: ${{ matrix.blob }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(git hash-object "$SCRIPT")" = "$BLOB"
+          python3 --version
+          python3 "$SCRIPT" --self-test 2>&1 | tee /tmp/selftest.log
+          grep -Ex 'Ran 6 tests in .*' /tmp/selftest.log
+          grep -Fx 'OK' /tmp/selftest.log
+          test "$(grep -c ' \.\.\. ok$' /tmp/selftest.log)" = 6
