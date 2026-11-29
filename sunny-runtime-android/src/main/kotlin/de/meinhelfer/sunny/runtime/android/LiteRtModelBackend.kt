@@ -87,9 +87,15 @@ class LiteRtModelBackend internal constructor(
             try {
                 return withContext(dispatcher) {
                     val prompt = "Classify the request. Reply with exactly ACK or CLARIFY. Request:\n$text"
-                    nativeReply(native, lease, model, cache, prompt, legacy = false, diagnostics = diagnostics) {
+                    val reply = nativeReply(native, lease, model, cache, prompt, legacy = false, diagnostics = diagnostics) {
                         ensureActive()
                         deadline.checkpoint()
+                    }
+                    // Native diagnostics have already captured the raw reply.
+                    when (reply) {
+                        "ACK\n" -> "ACK"
+                        "CLARIFY\n" -> "CLARIFY"
+                        else -> reply
                     }
                 }
             } finally {

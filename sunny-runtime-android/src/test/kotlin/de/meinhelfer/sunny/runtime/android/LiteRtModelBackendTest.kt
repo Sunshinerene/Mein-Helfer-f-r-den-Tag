@@ -264,6 +264,59 @@ class LiteRtModelBackendTest {
         assertEquals(SunnyResponse.Completed(Route.OnDevice, Reply.LocalClarification), f.respond())
     }
 
+    @Test
+    fun passesExactTokensThroughToCore() = runBlocking {
+        val f = Fixture()
+        for ((token, reply) in classifications) {
+            f.native.infer = { token }
+            assertEquals(token, f.runtime.generate("fixture"))
+            assertEquals(SunnyResponse.Completed(Route.OnDevice, reply), f.respond())
+        }
+    }
+
+    @Test
+    fun removesExactlyOneTerminalLfBeforeCoreValidation() = runBlocking {
+        val f = Fixture()
+        for ((token, reply) in classifications) {
+            f.native.infer = { "$token\n" }
+            assertEquals(token, f.runtime.generate("fixture"))
+            assertEquals(SunnyResponse.Completed(Route.OnDevice, reply), f.respond())
+        }
+        assertEquals(List(classifications.size * 2) { lifecycle }.flatten(), f.native.events)
+    }
+
+    @Test
+    fun preservesOtherNativeOutputsForStrictCoreRejection() = runBlocking {
+        val f = Fixture()
+        val rejected = SunnyResponse.Completed(Route.OnDevice, Reply.RuleResponse, FallbackReason.InvalidModelOutput)
+        val malformed = classifications.keys.flatMap { token ->
+            listOf(
+                "$token\r\n", "$token\r", "$token\n\n", "$token ", " $token", "$token\t",
+                "\n$token", "$token\\n", "$token\nextra", "${token.lowercase()}\n",
+                "$token\u00A0", "$token\u2028", "$token\u0000",
+            )
+        } + listOf("ACK CLARIFY", "ACK\nCLARIFY\n", "", null)
+        for ((index, output) in malformed.withIndex()) {
+            f.native.infer = { output }
+            val case = "Malformed response at index $index"
+            assertEquals(case, output, f.runtime.generate("fixture"))
+            assertEquals(case, rejected, f.respond())
+        }
+    }
+
+    @Test
+    fun passesTerminalLfThroughLegacyTestAndImportProbe() = runBlocking {
+        val f = Fixture()
+        f.access.withExclusive { lease ->
+            for ((probe, text) in listOf(false to "ACK\n", true to "CLARIFY\n")) {
+                f.native.infer = { text }
+                assertEquals(text, legacyReply(f.native, lease, f.model, temp.root, "fixture", probe))
+            }
+        }
+        assertEquals(listOf(true, true), f.native.prompts.map { it.first })
+        assertEquals(lifecycle + lifecycle, f.native.events)
+    }
+
     private inner class Fixture {
         val model = temp.newFile()
         val native = FakeNative()
@@ -341,6 +394,7 @@ class LiteRtModelBackendTest {
     }
 
     private companion object {
+        val classifications = mapOf("ACK" to Reply.LocalAcknowledgement, "CLARIFY" to Reply.LocalClarification)
         val lifecycle = listOf("create", "initialize", "conversation", "send", "conversation close", "engine close")
 
         suspend inline fun <reified T : Throwable> failure(block: () -> Unit): T {
