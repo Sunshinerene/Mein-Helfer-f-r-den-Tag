@@ -37,15 +37,22 @@ jobs:
         run: |
           set -euo pipefail
           cat >/tmp/unsigned.gradle <<'EOF'
-          gradle.projectsEvaluated {
-              rootProject.allprojects { p ->
-                  if (p.plugins.hasPlugin('com.android.application')) {
-                      p.android.buildTypes.debug.signingConfig = null
+          gradle.beforeProject { p ->
+              p.pluginManager.withPlugin('com.android.application') {
+                  p.extensions.getByName('androidComponents').finalizeDsl { dsl ->
+                      dsl.buildTypes.getByName('debug').signingConfig = null
+                      assert dsl.buildTypes.getByName('debug').signingConfig == null
+                      println('Unsigned debug DSL finalized')
+                  }
+                  p.tasks.configureEach { t ->
+                      if (t.name == 'validateSigningDebug') {
+                          t.doFirst { throw new GradleException('Unexpected signing validation task execution') }
+                      }
                   }
               }
           }
           EOF
-          gradle -p sunny-standalone-poc --no-parallel --max-workers=2 -I /tmp/unsigned.gradle clean testDebugUnitTest assembleDebug
+          gradle -p sunny-standalone-poc --no-parallel --max-workers=2 -I /tmp/unsigned.gradle --no-build-cache clean testDebugUnitTest assembleDebug
           gradle -p sunny-standalone-poc --no-parallel --max-workers=2 -I /tmp/unsigned.gradle :sunny-runtime-android:testDebugUnitTest :sunny-runtime-android:testReleaseUnitTest
       - name: Exact JUnit gates
         run: |
@@ -67,6 +74,7 @@ jobs:
           set -euo pipefail
           APK=$(find sunny-standalone-poc/build/outputs/apk/debug -maxdepth 1 -name '*.apk' -type f)
           test -f "$APK"
+          [[ "$APK" == *-unsigned.apk ]]
           TOOLS="$ANDROID_HOME/build-tools/35.0.0"
           "$TOOLS/aapt" dump badging "$APK" > /tmp/badging.txt
           "$TOOLS/aapt" dump permissions "$APK" > /tmp/permissions.txt
