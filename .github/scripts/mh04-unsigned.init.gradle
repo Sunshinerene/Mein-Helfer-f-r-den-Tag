@@ -1,0 +1,58 @@
+gradle.beforeProject { project ->
+    project.pluginManager.withPlugin('com.android.application') {
+        if (project.path != ':app') {
+            throw new GradleException("Unexpected Android application project: ${project.path}")
+        }
+        def injectedSigning = project.providers.gradlePropertiesPrefixedBy('android.injected.signing.').get()
+        if (!injectedSigning.isEmpty() || project.properties.keySet().any { it.startsWith('android.injected.signing.') }) {
+            throw new GradleException('Injected Android signing options are forbidden')
+        }
+        def testDirectory = new File('/tmp/mh04-a-independent/app-test-working')
+        project.tasks.withType(org.gradle.api.tasks.testing.Test).configureEach {
+            workingDir testDirectory
+        }
+        project.extensions.getByName('androidComponents').finalizeDsl { android ->
+            def expected = ['debug', 'release', 'lab'] as Set
+            if (android.buildTypes.names != expected) {
+                throw new GradleException("Unexpected Android build types: ${android.buildTypes.names}")
+            }
+            android.buildTypes.configureEach { signingConfig = null }
+            android.buildTypes.each { type ->
+                if (type.signingConfig != null) {
+                    throw new GradleException("Signing remains enabled for ${type.name}")
+                }
+                project.logger.lifecycle("MH04-A: signing disabled in finalized DSL for ${type.name}")
+            }
+            project.extensions.getByName('ksp').arg('room.schemaLocation', new File(testDirectory, 'schemas').path)
+            project.ext.mh04SigningDisabled = true
+        }
+    }
+}
+
+gradle.taskGraph.whenReady { graph ->
+    def metadataTasks = ['Debug', 'Release', 'Lab'].collect { ":app:write${it}SigningConfigVersions".toString() }
+    def forbidden = graph.allTasks.findAll { task ->
+        def metadataOnly = task.path in metadataTasks &&
+            task.class.classLoader.loadClass('com.android.build.gradle.internal.tasks.SigningConfigVersionsWriterTask').isInstance(task)
+        task.name.toLowerCase(java.util.Locale.ROOT).contains('sign') && !metadataOnly
+    }
+    if (!forbidden.isEmpty()) {
+        throw new GradleException("Signing task forbidden: ${forbidden*.path}")
+    }
+    if (gradle.parent != null && gradle.rootProject.name == 'sunny-core') {
+        return
+    }
+    def app = gradle.rootProject.findProject(':app')
+    if (app == null || !app.ext.has('mh04SigningDisabled')) {
+        throw new GradleException('Unsigned app DSL was not finalized')
+    }
+    def packageTasks = ['Debug', 'Release', 'Lab'].collect { ":app:package${it}".toString() }
+    graph.allTasks.findAll { it.path in packageTasks }.each { task ->
+        def signing = task.class.getMethod('getSigningConfigData$gradle_core').invoke(task)
+        if (signing.signingConfigData.isPresent() || signing.signingConfigFileCollection != null ||
+            signing.signingConfigValidationResultDir.isPresent()) {
+            throw new GradleException("Unexpected signing input for ${task.path}")
+        }
+        app.logger.lifecycle("MH04-A: no package signing inputs for ${task.path}")
+    }
+}

@@ -1,0 +1,61 @@
+name: MH04 isolated unsigned CI rehearsal
+on:
+  push:
+    branches: [diagnose/mh04-unsigned-ci-candidate]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/app/debug.keystore
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v5
+        with:
+          gradle-version: 8.11.1
+          cache-disabled: true
+      - name: Android SDK
+        run: |
+          set -euo pipefail
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          test -d "$SDK"
+          if ! test -f "$SDK/platforms/android-35/android.jar" || ! test -x "$SDK/build-tools/35.0.0/aapt"; then
+            MANAGER=$(find "$SDK/cmdline-tools" -type f -name sdkmanager | sort -V | tail -1)
+            "$MANAGER" --sdk_root="$SDK" "platforms;android-35" "build-tools;35.0.0"
+          fi
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+      - name: Verify all variants without signing
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = b3d85f42cd877009814a33762da914209f2868ee
+          git diff --exit-code b3d85f42cd877009814a33762da914209f2868ee -- app sunny-core sunny-runtime-android
+          python3 - <<'PY'
+          import pathlib
+          for p in ('.github/workflows/sunny-android-runtime-tests.yml','.github/workflows/build-lab.yml'):
+              s=pathlib.Path(p).read_text()
+              assert 'bash .github/scripts/mh04-unsigned-ci.sh' in s
+              assert '!/app/debug.keystore' in s
+              assert 'outputs/apk' not in s
+              assert 'contents: read' in s
+              print(p,'shared unsigned command and evidence-only artifacts verified')
+          PY
+          bash .github/scripts/mh04-unsigned-ci.sh
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: MeinHelfer-Runtime-unsigned-JUnit
+          path: |
+            sunny-core/build/test-results/test/
+            sunny-runtime-android/build/test-results/
+            app/build/test-results/
+          if-no-files-found: warn
