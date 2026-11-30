@@ -13,6 +13,7 @@ import android.view.View
 import de.meinhelfer.sunny.runtime.android.DiagnosticStatus
 import de.meinhelfer.sunny.runtime.android.NativeDiagnostics
 import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.MutableStateFlow
 
 internal class BrainPanel(
     private val activity: Activity,
@@ -29,7 +30,10 @@ internal class BrainPanel(
     private val cancelButton = Button(activity)
     private val testButton = Button(activity)
     private val diagnosisButton = Button(activity)
+    private val matrixButton = Button(activity)
+    private val matrixReportButton = Button(activity)
     private var lastDiagnosis: BrainDiagnosticReport? = null
+    private var lastMatrixReport: SemanticMatrixReport? = null
 
     init {
         orientation = VERTICAL
@@ -41,7 +45,7 @@ internal class BrainPanel(
         addView(importButton.apply {
             text = "KI-Modell auswählen"
             isAllCaps = false
-            setOnClickListener { if (operation == null && !closed) chooseFile() }
+            setOnClickListener { if (!operationInProgress.value && !closed) chooseFile() }
         })
         addView(deleteButton.apply {
             text = "Lokales KI-Modell entfernen"
@@ -72,6 +76,18 @@ internal class BrainPanel(
             isAllCaps = false
             setOnClickListener { lastDiagnosis?.let(::showDiagnostic) }
         })
+        addView(matrixButton.apply {
+            text = "Klassifikationsmatrix testen"
+            isAllCaps = false
+            setOnClickListener {
+                runOperation("Klassifikationsmatrix startet …") { runMatrix() }
+            }
+        })
+        addView(matrixReportButton.apply {
+            text = "Matrix-Bericht anzeigen"
+            isAllCaps = false
+            setOnClickListener { lastMatrixReport?.let(::showMatrixReport) }
+        })
         addView(cancelButton.apply {
             text = "Vorgang abbrechen"
             isAllCaps = false
@@ -82,6 +98,7 @@ internal class BrainPanel(
             }
         })
         refresh()
+        scope.launch { operationInProgress.collect { refreshControls() } }
     }
 
     fun acceptFile(uri: Uri) {
@@ -93,18 +110,51 @@ internal class BrainPanel(
 
     private fun refresh(message: String = "") {
         if (closed) return
-        val busy = operation != null
         val installed = store.model.isFile
         status.text = listOf(
             if (installed) "Modell vorhanden: ${store.model.length() / (1024 * 1024)} MiB" else "Kein Modell installiert.",
             message,
         ).filter { it.isNotBlank() }.joinToString("\n")
+        refreshControls()
+    }
+
+    private fun refreshControls() {
+        val busy = operationInProgress.value
         importButton.isEnabled = !busy
-        deleteButton.isEnabled = !busy && installed
+        deleteButton.isEnabled = !busy && store.model.isFile
         testButton.isEnabled = !busy
         diagnosisButton.isEnabled = !busy && lastDiagnosis != null
-        cancelButton.isEnabled = busy
+        matrixButton.isEnabled = !busy
+        matrixReportButton.isEnabled = !busy && lastMatrixReport != null
+        cancelButton.isEnabled = operation?.isActive == true
         progress.visibility = if (busy) View.VISIBLE else View.GONE
+    }
+
+    private suspend fun runMatrix(): String {
+        val matrix = SemanticClassificationMatrix { request, trace ->
+            withContext(Dispatchers.IO) {
+                NativeBrainCheck.create(store.model, store.cache, trace).classify(request)
+            }
+        }
+        val report = matrix.run { case ->
+            status.text = "Klassifikationsmatrix · ${case.ordinal + 1}/${SemanticMatrixCase.entries.size} · ${case.name}"
+        }
+        if (!closed) lastMatrixReport = report
+        currentCoroutineContext().ensureActive()
+        return report.summary()
+    }
+
+    private fun showMatrixReport(report: SemanticMatrixReport) {
+        val summary = report.export()
+        AlertDialog.Builder(activity)
+            .setTitle("Klassifikationsmatrix")
+            .setMessage(summary)
+            .setPositiveButton("Bericht kopieren") { _, _ ->
+                activity.getSystemService(ClipboardManager::class.java)
+                    .setPrimaryClip(ClipData.newPlainText("Sunny Klassifikationsmatrix", summary))
+            }
+            .setNegativeButton("Schließen", null)
+            .show()
     }
 
     private suspend fun runDiagnostic(): String {
@@ -144,10 +194,13 @@ internal class BrainPanel(
     }
 
     private fun runOperation(message: String, work: suspend () -> String) {
-        if (closed || operation != null) return
-        val job = scope.launch(start = CoroutineStart.LAZY) {
+        if (closed || operationInProgress.value) return
+        scope.launch(start = CoroutineStart.UNDISPATCHED) {
+            operation = coroutineContext.job
+            operationInProgress.value = true
             var result = "Vorgang nicht abgeschlossen."
             try {
+                refresh(message)
                 result = work()
             } catch (failure: CancellationException) {
                 result = "Vorgang abgebrochen. Modellstatus erneut geprüft."
@@ -156,17 +209,21 @@ internal class BrainPanel(
                 result = "Vorgang fehlgeschlagen. Bei gesperrtem Modellzugriff Sunny neu starten."
             } finally {
                 operation = null
+                operationInProgress.value = false
                 refresh(result)
             }
         }
-        operation = job
-        refresh(message)
-        job.start()
     }
 
     fun close() {
         closed = true
         lastDiagnosis = null
+        lastMatrixReport = null
         scope.cancel()
+    }
+
+    private companion object {
+        // A recreated Activity also waits for the previous panel's native call to return.
+        val operationInProgress = MutableStateFlow(false)
     }
 }
