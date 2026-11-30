@@ -7,7 +7,9 @@ gradle.beforeProject { project ->
         if (!injectedSigning.isEmpty() || project.properties.keySet().any { it.startsWith('android.injected.signing.') }) {
             throw new GradleException('Injected Android signing options are forbidden')
         }
-        def testDirectory = new File('/tmp/mh04-a-independent/app-test-working')
+        def work = System.getenv('MH04_WORK')
+        if (!work) throw new GradleException('Missing MH04_WORK')
+        def testDirectory = new File(work, 'app-test-working')
         project.tasks.withType(org.gradle.api.tasks.testing.Test).configureEach {
             workingDir testDirectory
         }

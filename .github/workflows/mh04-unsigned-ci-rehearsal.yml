@@ -17,6 +17,15 @@ jobs:
           sparse-checkout: |
             /*
             !/app/debug.keystore
+      - uses: actions/checkout@v5
+        with:
+          ref: 6201580103f72c885b666575c38090d8302e2d61
+          path: reference-tree
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/app/debug.keystore
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -50,7 +59,13 @@ jobs:
               assert 'contents: read' in s
               print(p,'shared unsigned command and evidence-only artifacts verified')
           PY
+          test "$(git -C reference-tree rev-parse HEAD)" = 6201580103f72c885b666575c38090d8302e2d61
+          export MH04_GUARD="$PWD/.github/scripts/mh04-unsigned.init.gradle"
+          export MH04_EVIDENCE_DIR=/tmp/mh04-reference
+          (cd reference-tree && bash ../.github/scripts/mh04-unsigned-ci.sh)
+          export MH04_EVIDENCE_DIR=/tmp/mh04-candidate
           bash .github/scripts/mh04-unsigned-ci.sh
+          python3 .github/scripts/mh04-unsigned-compare.py /tmp/mh04-reference /tmp/mh04-candidate
       - uses: actions/upload-artifact@v5
         if: always()
         with:
@@ -59,4 +74,7 @@ jobs:
             sunny-core/build/test-results/test/
             sunny-runtime-android/build/test-results/
             app/build/test-results/
+            reference-tree/sunny-core/build/test-results/test/
+            reference-tree/sunny-runtime-android/build/test-results/
+            reference-tree/app/build/test-results/
           if-no-files-found: warn

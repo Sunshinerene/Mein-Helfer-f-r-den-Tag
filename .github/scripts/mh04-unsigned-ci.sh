@@ -1,11 +1,24 @@
 #!/usr/bin/env bash
 set -euo pipefail
 test ! -e app/debug.keystore
-export ANDROID_USER_HOME=/tmp/mh04-a-independent/android-home
-mkdir -p "$ANDROID_USER_HOME" /tmp/mh04-a-independent/app-test-working
-ln -sfn "$PWD/docs" /tmp/mh04-a-independent/app-test-working/docs
-ln -sfn "$PWD/daten" /tmp/mh04-a-independent/app-test-working/daten
-g=(gradle --no-daemon --no-build-cache --no-configuration-cache --no-parallel --max-workers=2 -I "$PWD/.github/scripts/mh04-unsigned.init.gradle")
+# Use a fresh private workspace for each invocation.
+export MH04_WORK="$(mktemp -d)"
+export ANDROID_USER_HOME="$MH04_WORK/android-home"
+mkdir -p "$ANDROID_USER_HOME" "$MH04_WORK/app-test-working"
+ln -s "$PWD/docs" "$MH04_WORK/app-test-working/docs"
+ln -s "$PWD/daten" "$MH04_WORK/app-test-working/daten"
+# Select the known contract by actual source state, not user preference.
+if grep -q 'buildConfigField("String", "UPDATE_CHANNEL"' app/build.gradle.kts; then
+  test -f app/src/test/java/de/meinhelfer/tag/update/BuildIdentityContractTest.kt
+  export MH04_BASELINE=0
+else
+  test ! -f app/src/test/java/de/meinhelfer/tag/update/BuildIdentityContractTest.kt
+  export MH04_BASELINE=1
+fi
+echo "MH04_BASELINE=$MH04_BASELINE"
+
+GUARD="${MH04_GUARD:-$PWD/.github/scripts/mh04-unsigned.init.gradle}"
+g=(gradle --no-daemon --no-build-cache --no-configuration-cache --no-parallel --max-workers=2 -I "$GUARD")
 "${g[@]}" :app:assembleDebug :app:assembleRelease :app:assembleLab --dry-run | tee /tmp/dry.log
 for v in Debug Release Lab; do grep -F "no package signing inputs for :app:package$v" /tmp/dry.log; done
 if "${g[@]}" :app:signingReport --dry-run >/tmp/negative.log 2>&1; then exit 1; fi
@@ -32,10 +45,10 @@ for v in debug release lab; do
   APK="app/build/outputs/apk/$v/app-$v-unsigned.apk"
   test -f "$APK"
   test ! -f "app/build/outputs/apk/$v/app-$v.apk"
-  "$TOOLS/aapt" dump badging "$APK" > "/tmp/$v.badging"
-  "$TOOLS/aapt" dump xmltree "$APK" AndroidManifest.xml > "/tmp/$v.manifest"
-  "$TOOLS/aapt" dump permissions "$APK" > "/tmp/$v.permissions"
-  "$TOOLS/aapt2" dump resources "$APK" > "/tmp/$v.resources"
+  "$TOOLS/aapt" dump badging "$APK" > "$MH04_WORK/$v.badging"
+  "$TOOLS/aapt" dump xmltree "$APK" AndroidManifest.xml > "$MH04_WORK/$v.manifest"
+  "$TOOLS/aapt" dump permissions "$APK" > "$MH04_WORK/$v.permissions"
+  "$TOOLS/aapt2" dump resources "$APK" > "$MH04_WORK/$v.resources"
   if "$TOOLS/apksigner" verify "$APK"; then exit 1; fi
   "$TOOLS/zipalign" -c -P 16 4 "$APK"
   test ! -e "$APK.idsig"
@@ -44,9 +57,9 @@ python3 - <<'PY'
 import pathlib,zipfile,struct,os
 baseline=os.environ.get('MH04_BASELINE')=='1'
 for v,pkg,label in [('debug','de.meinhelfer.tag',('Mein Helfer für den Tag' if baseline else 'MeinHelfer DEV')),('release',('de.meinhelfer.tag' if baseline else 'de.meinhelfer.tag.stable'),'Mein Helfer für den Tag'),('lab','de.meinhelfer.tag.lab','MeinHelfer DevTools')]:
-    b=pathlib.Path('/tmp/'+v+'.badging').read_text()
-    m=pathlib.Path('/tmp/'+v+'.manifest').read_text()
-    p=pathlib.Path('/tmp/'+v+'.permissions').read_text()
+    b=pathlib.Path(os.environ['MH04_WORK']+'/'+v+'.badging').read_text()
+    m=pathlib.Path(os.environ['MH04_WORK']+'/'+v+'.manifest').read_text()
+    p=pathlib.Path(os.environ['MH04_WORK']+'/'+v+'.permissions').read_text()
     assert f"package: name='{pkg}' versionCode='102'" in b
     assert f"application-label:'{label}'" in b
     assert pkg+'.fileprovider' in m
@@ -62,3 +75,14 @@ for v,pkg,label in [('debug','de.meinhelfer.tag',('Mein Helfer für den Tag' if 
     cd=struct.unpack_from('<I',raw,e+16)[0]; assert raw[cd-16:cd]!=b'APK Sig Block 42'
     print(v,'identity, label, provider, isolation and unsigned structure passed')
 PY
+
+if [[ -n "${MH04_EVIDENCE_DIR:-}" ]]; then
+  mkdir -p "$MH04_EVIDENCE_DIR"
+  for v in debug release lab; do
+    for ext in badging manifest permissions resources; do cp "$MH04_WORK/$v.$ext" "$MH04_EVIDENCE_DIR/$v.$ext"; done
+    cp "app/build/outputs/apk/$v/app-$v-unsigned.apk" "$MH04_EVIDENCE_DIR/$v.apk"
+  done
+  find "$MH04_WORK/app-test-working/schemas" -name '31.json' -type f -print0 | xargs -0 -r sha256sum | awk '{print $1}' | sort -u > "$MH04_EVIDENCE_DIR/schema31.sha256"
+  test -s "$MH04_EVIDENCE_DIR/schema31.sha256"
+fi
+rm -rf "$MH04_WORK"
