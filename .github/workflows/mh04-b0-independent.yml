@@ -1,0 +1,49 @@
+name: MH04-B0 independent offline source and model review
+on:
+  push:
+    branches: [diagnose/mh04-b0-independent]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: 581941ed58b94971f9c33f14286c6e2fd6074232
+          fetch-depth: 0
+          persist-credentials: true
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/app/debug.keystore
+      - name: Fetch pinned identity source and remove checkout credentials
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin b3d85f42cd877009814a33762da914209f2868ee
+          git config --local --unset-all http.https://github.com/.extraheader || true
+          test ! -e app/debug.keystore
+          test "$(git rev-parse HEAD)" = 581941ed58b94971f9c33f14286c6e2fd6074232
+          test "$(git hash-object tools/work02/test_mh04b_update_contract.py)" = 66fec88e48ce4d051747157ea87e8f80cabd3786
+          test "$(git hash-object docs/work-02/MH04-B-G08-REPORT.md)" = e768fda9627823469cf03e9d0a0f69c21da5ed1a
+          test "$(git diff --name-only 5db0b034d9aa5804c39fef995a07f50498e57528 HEAD | wc -l)" -eq 2
+      - name: Run exact offline contract
+        run: |
+          set -euo pipefail
+          python3 --version
+          python3 tools/work02/test_mh04b_update_contract.py --junit /tmp/b0.xml
+          python3 tools/work02/test_mh04b_update_contract.py --self-test --junit /tmp/b0-model.xml
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET
+          for path,n in [('/tmp/b0.xml',35),('/tmp/b0-model.xml',24)]:
+              r=ET.parse(path).getroot()
+              assert len(r.findall('testcase'))==n
+              assert int(r.get('tests'))==n
+              assert all(r.get(k)=='0' for k in ('failures','errors','skipped'))
+              assert not any(c.find(k) is not None for c in r.findall('testcase') for k in ('failure','error','skipped'))
+              print(path,n,'passed')
+          PY
+      - uses: actions/upload-artifact@v5
+        with:
+          name: B0-independent-JUnit
+          path: /tmp/b0*.xml
