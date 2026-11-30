@@ -1,0 +1,59 @@
+name: Brain unsigned target workflow rehearsal
+on:
+  push:
+    branches: [diagnose/6b5-unsigned-target-workflow]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v5
+        with:
+          gradle-version: 8.11.1
+      - name: Rehearse exact target shell steps without signing
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = e6573da62bb2e31fee1c5cbf2960e61a04d2456b
+          git diff --exit-code e6573da62bb2e31fee1c5cbf2960e61a04d2456b -- . ':(exclude).github/workflows/sunny-standalone-poc-tests.yml' ':(exclude).github/workflows/brain-unsigned-target-rehearsal.yml'
+          python3 - <<'PY'
+          import pathlib, subprocess, os, re, textwrap
+          w=pathlib.Path('.github/workflows/sunny-standalone-poc-tests.yml').read_text()
+          s=pathlib.Path('.github/workflows/sunny-devtools-signing.yml').read_text()
+          assert '  push:' not in s
+          assert "environment: sunny-devtools-signing" in s
+          assert "testDebugUnitTest',77)" in s
+          env=dict(os.environ,GITHUB_REF='refs/heads/entwicklung/sunny-v04-brain')
+          names=['Verify Android SDK','Core tests','Standalone tests and APK','Diagnostic adapter tests','Verify JUnit results','Verify v0.3 media inventory','Verify APK identity and isolation']
+          for name in names:
+              block=w.split('      - name: '+name+'\n',1)[1]
+              block=re.split(r'(?m)^      - ',block,1)[0]
+              run=block.split('        run: ',1)[1]
+              cmd=textwrap.dedent(run.split('\n',1)[1]) if run.startswith('|\n') else run.strip()
+              print('Executing exact target step:',name,flush=True)
+              subprocess.run(['bash','-e','-o','pipefail','-c',cmd],env=env,check=True)
+              if name=='Verify Android SDK':
+                  for line in pathlib.Path(env['GITHUB_ENV']).read_text().splitlines():
+                      if line.startswith('ANDROID_HOME='): env['ANDROID_HOME']=line.split('=',1)[1]
+          assert pathlib.Path('sunny-poc-evidence/sha256.txt').is_file()
+          print('All target shell steps passed; artifact upload and actual target event not exercised')
+          PY
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: Brain-unsigned-target-JUnit
+          path: |
+            sunny-core/build/test-results/test/
+            sunny-standalone-poc/build/test-results/testDebugUnitTest/
+            sunny-runtime-android/build/test-results/testDebugUnitTest/
+            sunny-runtime-android/build/test-results/testReleaseUnitTest/
+            sunny-poc-evidence/
+          if-no-files-found: warn
