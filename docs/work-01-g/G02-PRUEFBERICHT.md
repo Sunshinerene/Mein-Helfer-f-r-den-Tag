@@ -12,7 +12,7 @@ Quellprüfung vom 30.11.2026, Priorität P0. Die API-Vorschau nennt in den gepr�
 | Erster geprüfter Ziel-HEAD | `b83c5b82e32ce8a54cf5c5bca5a02e6772a8071b` |
 | Basis des Drafts und Ziel | `5afe03ce354b38dd9a3c5aba3cd043a7391a3585` (`entwicklung/sunny-2`) |
 | Arbeitsbranch | `codex/work01g-g02-pruefung` |
-| Ergebnis-SHA | Prüfcommit mit beiden Artefakten, im Draft festgehalten. Testskript als Git-Blob `3443f65df4157ce2d0439b9a6f3940431f302ad2`. |
+| Ergebnis-SHA | `5bc40dd705a0fa8285ce6f041e3f93f9025990e1` enthält beide Prüfartefakte. Der Folgecommit ergänzt diese SHA im Bericht. Testskript-Blob `3443f65df4157ce2d0439b9a6f3940431f302ad2`. |
 
 GitHub meldete seit der Studienbasis 13 Commits und zwölf geänderte Dateien, alle unter `docs/`. Gegenüber der ausführbaren Referenz waren es 17 Commits und 13 Dokumentationsdateien. Die zwei Commits seit dem ersten geprüften HEAD änderten Projektstatus und die isolierte MH-Testumgebung. G02 war auf GitHub weder als Arbeitsbranch noch als offener PR vorhanden. Offen waren zunächst #4, #5, #18, #22 und #23, beim erneuten Abgleich auch #24 (Brain) und #25 (G03). PR #4 enthält unter anderem `MedPlanImport.kt` im Vergleich zu seiner eigenen Basis. Die Quellprüfung liest diese Datei direkt vom festgelegten Ziel-HEAD. Die PR-Dateilisten enthielten keinen der zwei G02-Schreibpfade. `AiClient` und `AiProvider` sind laut Dateizuständigkeit gesperrte gemeinsame Dateien. G02 las diese und weitere Produktionsdateien und ergänzt ausschließlich den Bericht und das Python-Skript. [Vergleich zur Studienbasis](https://github.com/Sunshinerene/Mein-Helfer-f-r-den-Tag/compare/52447c2a27e79c076b4e3fa9553418eb67b0e4c6...5afe03ce354b38dd9a3c5aba3cd043a7391a3585) · [Dateizuständigkeit](../FILE_OWNERSHIP.md) · [Ausführungsfreigabe](../WORK-01-G-EXECUTION-30NOV.md)
 
@@ -125,6 +125,6 @@ PY
 | Testfälle insgesamt | 17 |
 | Fehler / Fehlschläge / Skips | 0 / 0 / 0 |
 
-Die Negativkontrollen ändern nur Text im Speicher: globaler Provider statt Task-Override bei Kommentar-Attrappe, zusätzlicher Off-Guard am KI-Share und reiner String-/Kommentar-Treffer. Es wurden keine echten Anfragen, Übergaben, Intents, App-Builds oder Geräteprüfungen für G02 ausgeführt. Die Auswertung prüft die XML-Zähler und die einzelnen Testfallknoten.
+Die Negativkontrollen ändern nur Text im Speicher. Sie ersetzen den Task-Override bei einer Kommentar-Attrappe durch den globalen Provider, ergänzen den Off-Guard am KI-Share und prüfen reine String- und Kommentar-Treffer. Es wurden keine echten Anfragen, Übergaben, Intents, App-Builds oder Geräteprüfungen für G02 ausgeführt. Die Auswertung prüft die XML-Zähler und die einzelnen Testfallknoten.
 
-Einziges Review-Ziel ist der Draft gegen `entwicklung/sunny-2`. Bis zu einer separat freigegebenen Integration lässt sich das Ergebnis durch Schließen des Drafts zurücknehmen. Nach einer späteren Integration kann die Rücknahme auf die beiden G02-Dateien beschränkt werden. Betroffen sind `docs/work-01-g/G02-PRUEFBERICHT.md` und `tools/work01g/g02/test_contract.py`.
+Einziges Review-Ziel ist der Draft gegen `entwicklung/sunny-2`. Bis zu einer separat freigegebenen Integration lässt sich das Ergebnis durch Schließen des Drafts zurücknehmen. Nach späterer Integration sind bei einem Squash der integrierte Einzelcommit oder sonst die beiden G02-Commits in umgekehrter Reihenfolge rücknehmbar. Betroffen sind `docs/work-01-g/G02-PRUEFBERICHT.md` und `tools/work01g/g02/test_contract.py`.
