@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">MeinHelfer DEV</string>
+    <string name="share_label">DEV – Als Dokument ablegen</string>
+    <string name="widget_label">Mein Helfer DEV</string>
+</resources>
