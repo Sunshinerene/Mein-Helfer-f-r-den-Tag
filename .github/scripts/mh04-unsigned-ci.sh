@@ -25,7 +25,20 @@ if "${g[@]}" :app:signingReport --dry-run >/tmp/negative.log 2>&1; then exit 1; 
 grep -F 'Signing task forbidden' /tmp/negative.log
 if "${g[@]}" -Pandroid.injected.signing.key.alias=mh04-synthetic :app:assembleDebug --dry-run >/tmp/negative2.log 2>&1; then exit 1; fi
 grep -F 'Injected Android signing options are forbidden' /tmp/negative2.log
-"${g[@]}" :sunny-core:test :sunny-runtime-android:testDebugUnitTest :sunny-runtime-android:testReleaseUnitTest :app:testDebugUnitTest :app:testReleaseUnitTest :app:testLabUnitTest :app:assembleDebug :app:assembleRelease :app:assembleLab
+# Serialize variant invocations: Room schema export is shared within a checkout.
+"${g[@]}" :sunny-core:test :sunny-runtime-android:testDebugUnitTest :sunny-runtime-android:testReleaseUnitTest
+for v in Debug Release Lab; do
+  "${g[@]}" ":app:test${v}UnitTest" ":app:assemble${v}"
+  python3 - <<'PY'
+import os,pathlib,json
+root=pathlib.Path(os.environ["MH04_WORK"])/"app-test-working/schemas"
+files=list(root.rglob("31.json"))
+assert files, "Missing exported schema"
+for f in files:
+    json.loads(f.read_text())
+print("Schema JSON valid after variant")
+PY
+done
 set -euo pipefail
 python3 - <<'PY'
 import pathlib, xml.etree.ElementTree as ET
