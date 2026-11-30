@@ -1,10 +1,6 @@
 name: Sunny DevTools Protected Signing
 on:
   workflow_dispatch:
-  push:
-    branches: [entwicklung/sunny-v04-brain]
-    paths:
-      - '.github/workflows/sunny-devtools-signing.yml'
 permissions:
   contents: read
 jobs:
@@ -39,7 +35,7 @@ jobs:
           gradle -p sunny-standalone-poc --no-parallel --max-workers=2 clean testDebugUnitTest assembleDebug :sunny-runtime-android:testDebugUnitTest :sunny-runtime-android:testReleaseUnitTest
           python3 - <<'PY'
           import pathlib, xml.etree.ElementTree as ET
-          for directory, expected in [('sunny-core/build/test-results/test',131),('sunny-standalone-poc/build/test-results/testDebugUnitTest',59),('sunny-runtime-android/build/test-results/testDebugUnitTest',29),('sunny-runtime-android/build/test-results/testReleaseUnitTest',29)]:
+          for directory, expected in [('sunny-core/build/test-results/test',131),('sunny-standalone-poc/build/test-results/testDebugUnitTest',77),('sunny-runtime-android/build/test-results/testDebugUnitTest',29),('sunny-runtime-android/build/test-results/testReleaseUnitTest',29)]:
               files=list(pathlib.Path(directory).glob('TEST-*.xml'))
               assert files
               totals=dict.fromkeys(('tests','failures','errors','skipped'),0)
