@@ -1,0 +1,167 @@
+name: MH04-A independent unsigned variant review
+on:
+  push:
+    branches: [diagnose/mh04-a-independent]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: b3d85f42cd877009814a33762da914209f2868ee
+          fetch-depth: 0
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/app/debug.keystore
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v5
+        with:
+          gradle-version: 8.11.1
+          cache-disabled: true
+      - name: Verify pinned scope and prepare unsigned guard
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = b3d85f42cd877009814a33762da914209f2868ee
+          test ! -e app/debug.keystore
+          git diff --exit-code 6201580103f72c885b666575c38090d8302e2d61 -- . ':(exclude)app/build.gradle.kts' ':(exclude)app/src/main/AndroidManifest.xml' ':(exclude)app/src/debug/res/**' ':(exclude)app/src/test/java/de/meinhelfer/tag/update/BuildIdentityContractTest.kt' ':(exclude)docs/work-02/CODEX-MH04-A-REPORT.md'
+          mkdir -p /tmp/mh04-a-independent/app-test-working /tmp/mh04-a-independent/android-home
+          echo "ANDROID_USER_HOME=/tmp/mh04-a-independent/android-home" >> "$GITHUB_ENV"
+          ln -s "$PWD/docs" /tmp/mh04-a-independent/app-test-working/docs
+          ln -s "$PWD/daten" /tmp/mh04-a-independent/app-test-working/daten
+          cat >/tmp/mh04-a-independent/unsigned.gradle <<'EOF'
+          gradle.beforeProject { project ->
+              project.pluginManager.withPlugin('com.android.application') {
+                  if (project.path != ':app') {
+                      throw new GradleException("Unexpected Android application project: ${project.path}")
+                  }
+                  def injectedSigning = project.providers.gradlePropertiesPrefixedBy('android.injected.signing.').get()
+                  if (!injectedSigning.isEmpty() || project.properties.keySet().any { it.startsWith('android.injected.signing.') }) {
+                      throw new GradleException('Injected Android signing options are forbidden')
+                  }
+                  def testDirectory = new File('/tmp/mh04-a-independent/app-test-working')
+                  project.tasks.withType(org.gradle.api.tasks.testing.Test).configureEach {
+                      workingDir testDirectory
+                  }
+                  project.extensions.getByName('androidComponents').finalizeDsl { android ->
+                      def expected = ['debug', 'release', 'lab'] as Set
+                      if (android.buildTypes.names != expected) {
+                          throw new GradleException("Unexpected Android build types: ${android.buildTypes.names}")
+                      }
+                      android.buildTypes.configureEach { signingConfig = null }
+                      android.buildTypes.each { type ->
+                          if (type.signingConfig != null) {
+                              throw new GradleException("Signing remains enabled for ${type.name}")
+                          }
+                          project.logger.lifecycle("MH04-A: signing disabled in finalized DSL for ${type.name}")
+                      }
+                      project.extensions.getByName('ksp').arg('room.schemaLocation', new File(testDirectory, 'schemas').path)
+                      project.ext.mh04SigningDisabled = true
+                  }
+              }
+          }
+          
+          gradle.taskGraph.whenReady { graph ->
+              def metadataTasks = ['Debug', 'Release', 'Lab'].collect { ":app:write${it}SigningConfigVersions".toString() }
+              def forbidden = graph.allTasks.findAll { task ->
+                  def metadataOnly = task.path in metadataTasks &&
+                      task.class.classLoader.loadClass('com.android.build.gradle.internal.tasks.SigningConfigVersionsWriterTask').isInstance(task)
+                  task.name.toLowerCase(java.util.Locale.ROOT).contains('sign') && !metadataOnly
+              }
+              if (!forbidden.isEmpty()) {
+                  throw new GradleException("Signing task forbidden: ${forbidden*.path}")
+              }
+              if (gradle.parent != null && gradle.rootProject.name == 'sunny-core') {
+                  return
+              }
+              def app = gradle.rootProject.findProject(':app')
+              if (app == null || !app.ext.has('mh04SigningDisabled')) {
+                  throw new GradleException('Unsigned app DSL was not finalized')
+              }
+              def packageTasks = ['Debug', 'Release', 'Lab'].collect { ":app:package${it}".toString() }
+              graph.allTasks.findAll { it.path in packageTasks }.each { task ->
+                  def signing = task.class.getMethod('getSigningConfigData$gradle_core').invoke(task)
+                  if (signing.signingConfigData.isPresent() || signing.signingConfigFileCollection != null ||
+                      signing.signingConfigValidationResultDir.isPresent()) {
+                      throw new GradleException("Unexpected signing input for ${task.path}")
+                  }
+                  app.logger.lifecycle("MH04-A: no package signing inputs for ${task.path}")
+              }
+          }
+          EOF
+      - name: Dry-run unsigned packaging and negative controls
+        run: |
+          set -euo pipefail
+          g=(gradle --no-daemon --no-build-cache --no-configuration-cache --no-parallel --max-workers=2 -I /tmp/mh04-a-independent/unsigned.gradle)
+          "${g[@]}" :app:assembleDebug :app:assembleRelease :app:assembleLab --dry-run | tee /tmp/dry.log
+          for v in Debug Release Lab; do grep -F "no package signing inputs for :app:package$v" /tmp/dry.log; done
+          if "${g[@]}" :app:signingReport --dry-run >/tmp/negative.log 2>&1; then exit 1; fi
+          grep -F 'Signing task forbidden' /tmp/negative.log
+          if "${g[@]}" -Pandroid.injected.signing.key.alias=mh04-synthetic :app:assembleDebug --dry-run >/tmp/negative2.log 2>&1; then exit 1; fi
+          grep -F 'Injected Android signing options are forbidden' /tmp/negative2.log
+      - name: Test all variants and assemble unsigned APKs
+        run: |
+          gradle --no-daemon --no-build-cache --no-configuration-cache --no-parallel --max-workers=2 -I /tmp/mh04-a-independent/unsigned.gradle :sunny-core:test :sunny-runtime-android:testDebugUnitTest :sunny-runtime-android:testReleaseUnitTest :app:testDebugUnitTest :app:testReleaseUnitTest :app:testLabUnitTest :app:assembleDebug :app:assembleRelease :app:assembleLab
+      - name: Exact test counts and APK checks
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import pathlib, xml.etree.ElementTree as ET
+          suites=[('sunny-core/build/test-results/test',208),('sunny-runtime-android/build/test-results/testDebugUnitTest',14),('sunny-runtime-android/build/test-results/testReleaseUnitTest',14)]+[('app/build/test-results/test'+v+'UnitTest',97) for v in ('Debug','Release','Lab')]
+          for directory,n in suites:
+              files=list(pathlib.Path(directory).glob('TEST-*.xml'))
+              assert files
+              roots=[ET.parse(f).getroot() for f in files]
+              counts={k:sum(int(r.get(k,0)) for r in roots) for k in ('tests','errors','failures','skipped')}
+              print(directory,counts)
+              assert counts==dict(tests=n,errors=0,failures=0,skipped=0)
+          PY
+          TOOLS="$ANDROID_HOME/build-tools/35.0.0"
+          for v in debug release lab; do
+            APK="app/build/outputs/apk/$v/app-$v-unsigned.apk"
+            test -f "$APK"
+            test ! -f "app/build/outputs/apk/$v/app-$v.apk"
+            "$TOOLS/aapt" dump badging "$APK" > "/tmp/$v.badging"
+            "$TOOLS/aapt" dump xmltree "$APK" AndroidManifest.xml > "/tmp/$v.manifest"
+            "$TOOLS/aapt" dump permissions "$APK" > "/tmp/$v.permissions"
+            "$TOOLS/aapt2" dump resources "$APK" > "/tmp/$v.resources"
+            if "$TOOLS/apksigner" verify "$APK"; then exit 1; fi
+            "$TOOLS/zipalign" -c -P 16 4 "$APK"
+            test ! -e "$APK.idsig"
+          done
+          python3 - <<'PY'
+          import pathlib,zipfile,struct
+          for v,pkg,label in [('debug','de.meinhelfer.tag','MeinHelfer DEV'),('release','de.meinhelfer.tag.stable','Mein Helfer für den Tag'),('lab','de.meinhelfer.tag.lab','MeinHelfer DevTools')]:
+              b=pathlib.Path('/tmp/'+v+'.badging').read_text()
+              m=pathlib.Path('/tmp/'+v+'.manifest').read_text()
+              p=pathlib.Path('/tmp/'+v+'.permissions').read_text()
+              assert f"package: name='{pkg}' versionCode='102'" in b
+              assert f"application-label:'{label}'" in b
+              assert pkg+'.fileprovider' in m
+              assert 'android:allowBackup' in m and '0x0' in next(x for x in m.splitlines() if 'android:allowBackup' in x)
+              assert ("de.meinhelfer.tag.lab.LabActivity" if v=='lab' else "de.meinhelfer.tag.MainActivity") in b
+              if v=='lab':
+                  for s in ('de.meinhelfer.tag.MainActivity','de.meinhelfer.tag.widget.HelperWidgetProvider','de.meinhelfer.tag.reminder.TakenReceiver','de.meinhelfer.tag.reminder.BootReceiver'): assert s not in m
+                  for s in ('android.permission.INTERNET','android.permission.REQUEST_INSTALL_PACKAGES','android.permission.POST_NOTIFICATIONS','android.permission.health.','android.permission.USE_EXACT_ALARM','android.permission.SCHEDULE_EXACT_ALARM'): assert s not in p
+              a=pathlib.Path('app/build/outputs/apk/'+v+'/app-'+v+'-unsigned.apk')
+              with zipfile.ZipFile(a) as z:
+                  assert not any(n.upper().startswith('META-INF/') and n.upper().endswith(('.SF','.RSA','.DSA','.EC')) for n in z.namelist())
+              raw=a.read_bytes(); e=raw.rfind(b'PK\x05\x06'); assert e>=0
+              cd=struct.unpack_from('<I',raw,e+16)[0]; assert raw[cd-16:cd]!=b'APK Sig Block 42'
+              print(v,'identity, label, provider, isolation and unsigned structure passed')
+          PY
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: MH04-A-independent-JUnit
+          path: |
+            sunny-core/build/test-results/test/
+            sunny-runtime-android/build/test-results/
+            app/build/test-results/
+          if-no-files-found: warn
