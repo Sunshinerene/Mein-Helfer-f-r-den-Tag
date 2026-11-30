@@ -48,7 +48,7 @@ jobs:
           minimum = 57 if os.environ.get('GITHUB_REF') == 'refs/heads/entwicklung/sunny-v04-brain' else 36
           fix = os.environ.get('GITHUB_REF') in ('refs/heads/codex/sunny-brain-native-lf-fix', 'refs/heads/entwicklung/sunny-v04-brain')
           diagnostic = fix or os.environ.get('GITHUB_REF') in ('refs/heads/codex/sunny-brain-native-diagnostics', 'refs/heads/entwicklung/sunny-v04-brain')
-          suites = [('sunny-core/build/test-results/test',131),('sunny-standalone-poc/build/test-results/testDebugUnitTest',59 if diagnostic else minimum)]
+          suites = [('sunny-core/build/test-results/test',131),('sunny-standalone-poc/build/test-results/testDebugUnitTest',77 if os.environ.get('GITHUB_REF') == 'refs/heads/entwicklung/sunny-v04-brain' else (59 if diagnostic else minimum))]
           if diagnostic:
               suites += [('sunny-runtime-android/build/test-results/testDebugUnitTest',29 if fix else 21),('sunny-runtime-android/build/test-results/testReleaseUnitTest',29 if fix else 21)]
           for directory, expected in suites:
