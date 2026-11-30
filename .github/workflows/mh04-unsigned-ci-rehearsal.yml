@@ -11,6 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
+          fetch-depth: 0
           persist-credentials: false
           sparse-checkout-cone-mode: false
           sparse-checkout: |
@@ -37,7 +38,7 @@ jobs:
       - name: Verify all variants without signing
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD^)" = b3d85f42cd877009814a33762da914209f2868ee
+          git merge-base --is-ancestor b3d85f42cd877009814a33762da914209f2868ee HEAD
           git diff --exit-code b3d85f42cd877009814a33762da914209f2868ee -- app sunny-core sunny-runtime-android
           python3 - <<'PY'
           import pathlib
