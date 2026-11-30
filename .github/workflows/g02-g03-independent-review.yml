@@ -1,0 +1,51 @@
+name: Independent G02 G03 source contracts
+on:
+  push:
+    branches: [diagnose/g02-g03-independent-review]
+permissions:
+  contents: read
+jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - id: g02
+            sha: f97c4b0de31f0420014391bce1775d5a2d504745
+            blob: 3443f65df4157ce2d0439b9a6f3940431f302ad2
+            count: 17
+          - id: g03
+            sha: 4095801a8447141428b78bd097fccf4b64e2f822
+            blob: 7e2a13336ee4c4edcdc92dba51000116038208ac
+            count: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.sha }}
+          persist-credentials: false
+      - name: Verify pinned revision and run contracts
+        env:
+          EXPECTED: ${{ matrix.sha }}
+          ID: ${{ matrix.id }}
+          BLOB: ${{ matrix.blob }}
+          COUNT: ${{ matrix.count }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          SCRIPT="tools/work01g/$ID/test_contract.py"
+          test "$(git hash-object "$SCRIPT")" = "$BLOB"
+          python3 --version
+          python3 "$SCRIPT" --junit /tmp/result.xml
+          python3 - <<'PY'
+          import os, xml.etree.ElementTree as ET
+          r=ET.parse('/tmp/result.xml').getroot()
+          n=int(os.environ['COUNT'])
+          cases=r.findall('testcase')
+          assert len(cases)==n==int(r.attrib['tests'])
+          assert len({c.get('name') for c in cases})==n
+          for tag in ('error','failure','skipped'):
+              assert not r.findall('testcase/'+tag)
+          assert all(int(r.attrib[k])==0 for k in ('errors','failures','skipped'))
+          print(r.attrib)
+          PY
