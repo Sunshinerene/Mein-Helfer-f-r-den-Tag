@@ -12,11 +12,27 @@ internal class NativeBrainCheck(
     private val runtime: LocalRuntime,
     private val diagnostics: NativeDiagnostics? = null,
 ) {
-    suspend fun run(): String {
+    suspend fun run(): String = when (
+        classify("Dies ist eine synthetische Testnachricht. Bitte bestätige sie.").label
+    ) {
+        ClassificationLabel.ACK -> "Native lokale Klassifikation erfolgreich: ACK."
+        ClassificationLabel.CLARIFY -> "Native lokale Klassifikation erfolgreich: CLARIFY."
+        null -> "Nativer Test nicht bestanden. Keine gültige lokale Klassifikation."
+    }
+
+    suspend fun classify(text: String): NativeClassification {
         var validationStarted: Long? = null
-        val observedRuntime = if (diagnostics == null) runtime else LocalRuntime { text ->
-            diagnostics.measure(DiagnosticPhase.Runtime) { runtime.generate(text) }
-                .also { validationStarted = diagnostics.nowNanos() }
+        var runtimeFailure: LocalRuntimeFailure? = null
+        val observedRuntime = LocalRuntime { input ->
+            try {
+                if (diagnostics == null) runtime.generate(input) else {
+                    diagnostics.measure(DiagnosticPhase.Runtime) { runtime.generate(input) }
+                        .also { validationStarted = diagnostics.nowNanos() }
+                }
+            } catch (failure: LocalRuntimeException) {
+                runtimeFailure = failure.failure
+                throw failure
+            }
         }
         val routing = RoutingPolicy { type, context ->
             diagnostics?.measure(DiagnosticPhase.Routing, { route ->
@@ -31,27 +47,27 @@ internal class NativeBrainCheck(
         val response = SunnyOrchestrator(routing = routing, localRuntime = observedRuntime).respond(
             SunnyRequest(
                 type = RequestType.Language,
-                text = "Dies ist eine synthetische Testnachricht. Bitte bestätige sie.",
+                text = text,
                 routingContext = RoutingContext(localReady = true),
             ),
         )
-        val status = when {
-            response is SunnyResponse.Completed && response.selectedRoute == Route.OnDevice &&
-                response.fallback == null && response.reply == Reply.LocalAcknowledgement ->
-                DiagnosticStatus.AcceptedAck
-            response is SunnyResponse.Completed && response.selectedRoute == Route.OnDevice &&
-                response.fallback == null && response.reply == Reply.LocalClarification ->
-                DiagnosticStatus.AcceptedClarify
-            response is SunnyResponse.Completed && response.fallback == FallbackReason.InvalidModelOutput ->
-                DiagnosticStatus.Rejected
-            else -> DiagnosticStatus.Unknown
+        val completed = response as? SunnyResponse.Completed
+        val label = completed?.takeIf { it.selectedRoute == Route.OnDevice && it.fallback == null }
+            ?.let {
+                when (it.reply) {
+                    Reply.LocalAcknowledgement -> ClassificationLabel.ACK
+                    Reply.LocalClarification -> ClassificationLabel.CLARIFY
+                    else -> null
+                }
+            }
+        val status = when (label) {
+            ClassificationLabel.ACK -> DiagnosticStatus.AcceptedAck
+            ClassificationLabel.CLARIFY -> DiagnosticStatus.AcceptedClarify
+            null -> if (completed?.fallback == FallbackReason.InvalidModelOutput) DiagnosticStatus.Rejected
+                else DiagnosticStatus.Unknown
         }
         validationStarted?.let { diagnostics?.record(DiagnosticPhase.Validation, status, it) }
-        return when (status) {
-            DiagnosticStatus.AcceptedAck -> "Native lokale Klassifikation erfolgreich: ACK."
-            DiagnosticStatus.AcceptedClarify -> "Native lokale Klassifikation erfolgreich: CLARIFY."
-            else -> "Nativer Test nicht bestanden. Keine gültige lokale Klassifikation."
-        }
+        return NativeClassification(label, completed?.selectedRoute, completed?.fallback, runtimeFailure)
     }
 
     companion object {
