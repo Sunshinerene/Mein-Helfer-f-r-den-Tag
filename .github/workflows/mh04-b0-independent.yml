@@ -21,6 +21,11 @@ jobs:
         run: |
           set -euo pipefail
           git fetch --no-tags origin b3d85f42cd877009814a33762da914209f2868ee
+          # Materialize only the two required historical identity blobs before offline execution.
+          git show b3d85f42cd877009814a33762da914209f2868ee:app/build.gradle.kts >/dev/null
+          git show b3d85f42cd877009814a33762da914209f2868ee:app/src/test/java/de/meinhelfer/tag/update/BuildIdentityContractTest.kt >/dev/null
+          GIT_NO_LAZY_FETCH=1 git -c protocol.allow=never cat-file -e b3d85f42cd877009814a33762da914209f2868ee:app/build.gradle.kts
+          GIT_NO_LAZY_FETCH=1 git -c protocol.allow=never cat-file -e b3d85f42cd877009814a33762da914209f2868ee:app/src/test/java/de/meinhelfer/tag/update/BuildIdentityContractTest.kt
           git config --local --unset-all http.https://github.com/.extraheader || true
           test ! -e app/debug.keystore
           test "$(git rev-parse HEAD)" = 581941ed58b94971f9c33f14286c6e2fd6074232
