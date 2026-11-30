@@ -255,3 +255,7 @@ Owner explicitly authorizes CODEX-6B.5 according to docs/CODEX-6B5-SEMANTIC-MATR
 
 ## 2026-11-30 – Owner confirms three Codex tasks started
 Owner reports CODEX-6B.5, CODEX-G02 and CODEX-G03 running in Codex. Start confirmation is owner-reported; no completed PR, CI or implementation result inferred. Existing scoped authorizations and branch/path restrictions remain unchanged. No signing, merge, device installation, MH FIX execution or G01 execution authorized. Next: review delivered drafts independently; prepare isolated synthetic MeinHelfer test environment and coordinate G01 with security track 4/5 under separate scope.
+
+
+## 2026-11-30 – Parallel preparation: functional test isolation clarified
+Owner thumbs-up for preparation. Reopened app/build.gradle.kts and main/lab manifests: lab ID de.meinhelfer.tag.lab but intentionally removes MainActivity, widget/reminder receivers and Health/notification/alarm rights, so cannot prove MH01/MH02 end-to-end. Debug shares production package de.meinhelfer.tag; do not install on owner's production device. Prepared docs/work-02/MH-ISOLATED-TEST-ENVIRONMENT.md recommending dedicated emulator/test device with synthetic-only Health source; distinct functional test APK alternative requires separate GO, package isolation alone insufficient for Health Connect. Actual emulator/source availability unverified, device tests blocked pending setup. G01 owner coordination remains unresolved; MH03 existing prepared scope and native conversation concept unchanged. No code/build/install/merge/signing or new Codex execution.
