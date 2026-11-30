@@ -37,10 +37,39 @@ jobs:
       - name: Core tests
         run: gradle -p sunny-core --no-parallel --max-workers=2 clean test
       - name: Standalone tests and APK
-        run: gradle -p sunny-standalone-poc --no-parallel --max-workers=2 clean testDebugUnitTest assembleDebug
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_REF" == "refs/heads/entwicklung/sunny-v04-brain" ]]; then
+            cat >/tmp/unsigned.gradle <<'EOF'
+          gradle.beforeProject { p ->
+              p.pluginManager.withPlugin('com.android.application') {
+                  p.extensions.getByName('androidComponents').finalizeDsl { dsl ->
+                      dsl.buildTypes.getByName('debug').signingConfig = null
+                      assert dsl.buildTypes.getByName('debug').signingConfig == null
+                      println('Unsigned debug DSL finalized')
+                  }
+                  p.tasks.configureEach { t ->
+                      if (t.name == 'validateSigningDebug') {
+                          t.doFirst { throw new GradleException('Unexpected signing validation task execution') }
+                      }
+                  }
+              }
+          }
+          EOF
+            gradle -p sunny-standalone-poc --no-parallel --max-workers=2 -I /tmp/unsigned.gradle --no-build-cache clean testDebugUnitTest assembleDebug
+          else
+            gradle -p sunny-standalone-poc --no-parallel --max-workers=2 clean testDebugUnitTest assembleDebug
+          fi
       - name: Diagnostic adapter tests
         if: github.ref == 'refs/heads/codex/sunny-brain-native-lf-fix' || github.ref == 'refs/heads/codex/sunny-brain-native-diagnostics' || github.ref == 'refs/heads/entwicklung/sunny-v04-brain'
-        run: gradle -p sunny-standalone-poc --no-parallel --max-workers=2 :sunny-runtime-android:testDebugUnitTest :sunny-runtime-android:testReleaseUnitTest
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_REF" == "refs/heads/entwicklung/sunny-v04-brain" ]]; then
+            test -f /tmp/unsigned.gradle
+            gradle -p sunny-standalone-poc --no-parallel --max-workers=2 -I /tmp/unsigned.gradle :sunny-runtime-android:testDebugUnitTest :sunny-runtime-android:testReleaseUnitTest
+          else
+            gradle -p sunny-standalone-poc --no-parallel --max-workers=2 :sunny-runtime-android:testDebugUnitTest :sunny-runtime-android:testReleaseUnitTest
+          fi
       - name: Verify JUnit results
         run: |
           python3 - <<'PY'
@@ -79,6 +108,11 @@ jobs:
         run: |
           set -euo pipefail
           APK=sunny-standalone-poc/build/outputs/apk/debug/sunny-standalone-poc-debug.apk
+          if [[ "$GITHUB_REF" == "refs/heads/entwicklung/sunny-v04-brain" ]]; then
+            APK=sunny-standalone-poc/build/outputs/apk/debug/sunny-standalone-poc-debug-unsigned.apk
+            test ! -f sunny-standalone-poc/build/outputs/apk/debug/sunny-standalone-poc-debug.apk
+          fi
+          test -f "$APK"
           TOOLS="$ANDROID_HOME/build-tools/35.0.0"
           mkdir -p sunny-poc-evidence
           "$TOOLS/aapt" dump badging "$APK" > sunny-poc-evidence/badging.txt
@@ -109,8 +143,33 @@ jobs:
           if grep -E 'E: (service|receiver|provider|queries|activity-alias)|sharedUserId|android.intent.category.HOME|E: uses-permission' sunny-poc-evidence/manifest.txt; then exit 1; fi
           test "$(grep -c 'E: activity (' sunny-poc-evidence/manifest.txt)" -eq 1
           grep -E 'android:allowBackup.*0x0$' sunny-poc-evidence/manifest.txt
-          "$TOOLS/apksigner" verify --verbose --print-certs "$APK" > sunny-poc-evidence/signature.txt
-          grep -F 'CN=Android Debug' sunny-poc-evidence/signature.txt
+          if [[ "$GITHUB_REF" == "refs/heads/entwicklung/sunny-v04-brain" ]]; then
+            if "$TOOLS/apksigner" verify --verbose --print-certs "$APK" > sunny-poc-evidence/signature.txt 2>&1; then
+              echo 'Unexpected signature'; exit 1
+            fi
+            grep -F 'DOES NOT VERIFY' sunny-poc-evidence/signature.txt
+            python3 - "$APK" <<'PY'
+          import sys, pathlib, zipfile, struct
+          root=pathlib.Path('sunny-standalone-poc/src/main/res/drawable-nodpi')
+          expected={f'sunny_su{i:02}.webp' for i in range(1,36)} | {'sunny_beta.webp'}
+          with zipfile.ZipFile(sys.argv[1]) as z:
+              for n in expected:
+                  data=(root/n).read_bytes()
+                  matches=[p for p in z.namelist() if p.startswith('res/') and p.rsplit('/',1)[-1]==n]
+                  assert len(matches)==1 and z.read(matches[0])==data,n
+              assert not any(n.upper().startswith('META-INF/') and n.upper().endswith(('.SF','.RSA','.DSA','.EC')) for n in z.namelist())
+          with open(sys.argv[1],'rb') as p:
+              raw=p.read()
+          eocd=raw.rfind(b'PK\x05\x06')
+          assert eocd>=0
+          cd=struct.unpack_from('<I',raw,eocd+16)[0]
+          assert raw[cd-16:cd]!=b'APK Sig Block 42'
+          print('36 WebP assets verified; no APK signing block or v1 signature entries')
+          PY
+          else
+            "$TOOLS/apksigner" verify --verbose --print-certs "$APK" > sunny-poc-evidence/signature.txt
+            grep -F 'CN=Android Debug' sunny-poc-evidence/signature.txt
+          fi
           "$TOOLS/zipalign" -c -P 16 4 "$APK"
           sha256sum "$APK" | tee sunny-poc-evidence/sha256.txt
           if [[ "$GITHUB_REF" == "refs/heads/codex/sunny-brain-native-lf-fix" ]]; then
@@ -137,8 +196,8 @@ jobs:
           if-no-files-found: warn
       - uses: actions/upload-artifact@v5
         with:
-          name: Sunny-AI-DevTools-POC
+          name: ${{ github.ref == 'refs/heads/entwicklung/sunny-v04-brain' && 'Sunny-AI-DevTools-UNSIGNED-EVIDENCE' || 'Sunny-AI-DevTools-POC' }}
           path: |
-            sunny-standalone-poc/build/outputs/apk/debug/sunny-standalone-poc-debug.apk
+            ${{ github.ref == 'refs/heads/entwicklung/sunny-v04-brain' && 'sunny-poc-evidence/' || 'sunny-standalone-poc/build/outputs/apk/debug/sunny-standalone-poc-debug.apk' }}
             sunny-poc-evidence/
           if-no-files-found: error
