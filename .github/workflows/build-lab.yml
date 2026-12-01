@@ -1,23 +1,23 @@
-name: MeinHelfer DevTools bauen
-
+name: MeinHelfer Lab unsigned tests
 on:
-  workflow_dispatch:
   push:
     branches: [entwicklung/sunny-2]
-    paths:
-      - 'app/src/lab/**'
-      - 'app/src/main/**'
-      - 'app/build.gradle.kts'
-      - '.github/workflows/build-lab.yml'
-
+    paths: ['app/src/lab/**', 'app/src/main/**', 'app/build.gradle.kts', '.github/workflows/build-lab.yml', '.github/scripts/mh04-unsigned*']
+  workflow_dispatch:
 permissions:
   contents: read
-
 jobs:
-  lab:
+  verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/app/debug.keystore
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -25,43 +25,25 @@ jobs:
       - uses: gradle/actions/setup-gradle@v5
         with:
           gradle-version: 8.11.1
-      - name: Lab APK bauen
-        run: gradle :app:testDebugUnitTest :app:assembleDebug :app:assembleLab --stacktrace
-      - name: Paket und Berechtigungen prüfen
+          cache-disabled: true
+      - name: Android SDK
         run: |
           set -euo pipefail
-          APK=app/build/outputs/apk/lab/app-lab.apk
-          AAPT=$(find "$ANDROID_HOME/build-tools" -name aapt -type f | sort -V | tail -1)
-          "$AAPT" dump badging "$APK" | grep -F "package: name='de.meinhelfer.tag.lab'"
-          "$AAPT" dump badging "$APK" | grep -F "launchable-activity: name='de.meinhelfer.tag.lab.LabActivity'"
-          test -n "$AAPT"
-          "$AAPT" dump xmltree "$APK" AndroidManifest.xml > lab-manifest.txt
-          if grep -E 'de\.meinhelfer\.tag\.(MainActivity|reminder\.(BootReceiver|ReminderReceiver|TakenReceiver)|widget\.(HelperWidgetProvider|WidgetActionReceiver))' lab-manifest.txt; then
-            echo "Produktiver Einstieg im Lab-Manifest"; exit 1
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          test -d "$SDK"
+          if ! test -f "$SDK/platforms/android-35/android.jar" || ! test -x "$SDK/build-tools/35.0.0/aapt"; then
+            MANAGER=$(find "$SDK/cmdline-tools" -type f -name sdkmanager | sort -V | tail -1)
+            "$MANAGER" --sdk_root="$SDK" "platforms;android-35" "build-tools;35.0.0"
           fi
-          "$AAPT" dump permissions "$APK" > lab-permissions.txt
-          if grep -E 'android.permission.(INTERNET|REQUEST_INSTALL_PACKAGES|POST_NOTIFICATIONS|RECEIVE_BOOT_COMPLETED|USE_EXACT_ALARM|SCHEDULE_EXACT_ALARM|health\.)' lab-permissions.txt; then
-            echo "Unerwartete produktive Berechtigung"; exit 1
-          fi
-      - name: Produktive APK prüfen
-        run: |
-          set -euo pipefail
-          AAPT=$(find "$ANDROID_HOME/build-tools" -name aapt -type f | sort -V | tail -1)
-          "$AAPT" dump badging app/build/outputs/apk/debug/app-debug.apk | grep -F "package: name='de.meinhelfer.tag'"
-          "$AAPT" dump xmltree app/build/outputs/apk/debug/app-debug.apk AndroidManifest.xml > produktiv-manifest.txt
-          if grep -F 'de.meinhelfer.tag.lab.LabActivity' produktiv-manifest.txt; then exit 1; fi
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+      - name: Verify all variants without signing
+        run: bash .github/scripts/mh04-unsigned-ci.sh
       - uses: actions/upload-artifact@v5
+        if: always()
         with:
-          name: MeinHelfer-DevTools
+          name: MeinHelfer-Lab-unsigned-JUnit
           path: |
-            app/build/outputs/apk/lab/app-lab.apk
-            lab-permissions.txt
-            lab-manifest.txt
-          if-no-files-found: error
-      - uses: actions/upload-artifact@v5
-        with:
-          name: MeinHelfer-Entwicklung
-          path: |
-            app/build/outputs/apk/debug/app-debug.apk
-            produktiv-manifest.txt
-          if-no-files-found: error
+            sunny-core/build/test-results/test/
+            sunny-runtime-android/build/test-results/
+            app/build/test-results/
+          if-no-files-found: warn
