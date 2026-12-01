@@ -15,6 +15,7 @@ android {
         targetSdk = 35
         versionCode = 102
         versionName = "0.97.0-dev.1"
+        manifestPlaceholders["widgetLabel"] = "Mein Helfer"
     }
 
     // Fester Test-Schluessel, damit spaetere APK-Updates ueber die alte Version installiert werden koennen.
@@ -29,13 +30,21 @@ android {
     }
 
     buildTypes {
+        debug {
+            buildConfigField("String", "UPDATE_CHANNEL", "\"dev\"")
+            manifestPlaceholders["widgetLabel"] = "@string/widget_label"
+        }
         create("lab") {
             initWith(getByName("debug"))
             applicationIdSuffix = ".lab"
             versionNameSuffix = "-lab"
             matchingFallbacks += listOf("debug")
+            buildConfigField("String", "UPDATE_CHANNEL", "\"disabled\"")
+            manifestPlaceholders.remove("widgetLabel")
         }
         release {
+            applicationIdSuffix = ".stable"
+            buildConfigField("String", "UPDATE_CHANNEL", "\"stable\"")
             isMinifyEnabled = false
         }
     }
@@ -48,6 +57,7 @@ android {
         jvmTarget = "17"
     }
     buildFeatures {
+        buildConfig = true
         compose = true
     }
     testOptions {
