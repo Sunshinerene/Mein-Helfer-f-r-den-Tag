@@ -16,3 +16,7 @@ KI-Denkaufwand risikobasiert, Qualitätscheck nach drei abgenommenen Paketen, un
 
 ## 2026-11-27 – CODEX-6B.1 accepted
 Owner GO in Chat 00; PR #8 merged into entwicklung/sunny-2 at 3b20278e408741f2ec18c908a0c42c9c92160956, reviewed head 00d1f0154fb87dd7a9a8a84c225c31adb8d62201. Independent CI run 45900020601: 131 tests, zero failures/errors/skips; build 42s. Three files exclusively sunny-core; 110 baseline tests unchanged, 21 new synthetic tests. No Android changes. Post-merge CI pending. 6B.2 must enforce shared exclusive model access including import/delete, quarantine backend after uncertain cleanup, and verify cooperative cancellation; 6B.3 real device evidence required. No native runtime/device acceptance yet. Steps 4/5 remain open. Next 6B.2 scope requires separate approval.
+
+
+## 09.12.2026 – SUNNY-RULE-DOC-002 (verbindlich)
+Projektleitung genehmigt die Dokumentationsausnahme und nachträgliche Übernahme des S1.3-Testplans. Begründung: vollständiges Projektgedächtnis ohne Aufweichung technischer Freigabegrenzen. Nur notwendige reguläre Dokumentationscommits im genehmigten Branch, ausdrücklich ausgesprochenes Schreibverbot hat Vorrang. Vollständige Regel und Prüfgrenzen in PROJECT_RULES.md. S1.3 bleibt reine Planung, keine Aktivierung oder Testfreigabe; S1.4a separat.
