@@ -20,3 +20,7 @@ Owner GO in Chat 00; PR #8 merged into entwicklung/sunny-2 at 3b20278e408741f2ec
 
 ## 09.12.2026 – SUNNY-RULE-DOC-002 (verbindlich)
 Projektleitung genehmigt die Dokumentationsausnahme und nachträgliche Übernahme des S1.3-Testplans. Begründung: vollständiges Projektgedächtnis ohne Aufweichung technischer Freigabegrenzen. Nur notwendige reguläre Dokumentationscommits im genehmigten Branch, ausdrücklich ausgesprochenes Schreibverbot hat Vorrang. Vollständige Regel und Prüfgrenzen in PROJECT_RULES.md. S1.3 bleibt reine Planung, keine Aktivierung oder Testfreigabe; S1.4a separat.
+
+
+## 09.12.2026 – S1.4b Testumgebung
+Projektleitung bestätigt nach Sichtprüfung GitHub Free und genehmigt die Festlegung des separaten öffentlichen Repositories Sunshinerene/Sunny-S1-Protection-Test mit ausschließlich synthetischen Testdaten. Kein Fork, kein Import, keine produktiven Dateien/Historie/Schlüssel oder Workflows; kein Tarifupgrade. Begründung: öffentliche Rulesets sind im Free-Tarif verfügbar, private nicht. Entscheidung und Einrichtungsvorbereitung genehmigt; tatsächliche Anlage, Testregelwerke, Testausführung und Bereinigung bleiben separate Freigaben. Produktionsregelwerke unverändert deaktiviert.
