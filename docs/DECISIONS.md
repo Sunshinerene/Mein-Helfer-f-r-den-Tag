@@ -24,3 +24,7 @@ Projektleitung genehmigt die Dokumentationsausnahme und nachträgliche Übernahm
 
 ## 09.12.2026 – S1.4b Testumgebung
 Projektleitung bestätigt nach Sichtprüfung GitHub Free und genehmigt die Festlegung des separaten öffentlichen Repositories Sunshinerene/Sunny-S1-Protection-Test mit ausschließlich synthetischen Testdaten. Kein Fork, kein Import, keine produktiven Dateien/Historie/Schlüssel oder Workflows; kein Tarifupgrade. Begründung: öffentliche Rulesets sind im Free-Tarif verfügbar, private nicht. Entscheidung und Einrichtungsvorbereitung genehmigt; tatsächliche Anlage, Testregelwerke, Testausführung und Bereinigung bleiben separate Freigaben. Produktionsregelwerke unverändert deaktiviert.
+
+
+## 10.12.2026 – S1.5a-CODEX Ausführungspräferenz und Restrisiko
+Owner wählt Codex Cloud als bevorzugte Ausführungsumgebung und akzeptiert das dokumentierte Restrisiko des verbleibenden Codex Connectors ausschließlich für synthetische Tests unter den definierten Kontrollbedingungen. Separate Umgebung und rein lesender Fähigkeitsnachweis genehmigt. Keine Testausführung, Ref-Anlage, Pushes außerhalb genehmigter Dokumentation, Aktivierung oder Rechteerweiterung. Tatsächlicher Cloud-Zugriff und vollständiger Git-Ausführungs-/Bereinigungsweg noch offen. Weitere Schritte separat freizugeben.
