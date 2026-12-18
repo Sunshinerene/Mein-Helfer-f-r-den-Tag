@@ -1,0 +1,24 @@
+# WORK-02 – Genehmigte Beschlüsse und Vorbereitung
+Stand: 29.11.2026 | Projektzentrale 00/1
+Grundlage: WORK-02_Untersuchungsbericht.pdf (31 Seiten) und WORK-02_Codex-Arbeitspakete.md, Chat 18, Studienbasis 0f79d62b39bfa0b3c42c2d8b7780f998dddacb25. Statische Analyse, keine neuen Gerätebeobachtungen oder nachgewiesenen realen Datenverluste. Originaldateien bleiben im Chat; diese Dokumentation ist keine vollständige Übernahme.
+## Neun genehmigte Beschlüsse
+1. WORK-02 als verbindliche Planungsgrundlage aufnehmen.
+2. Sunny weiterhin optional in MeinHelfer integriert lassen; ohne Sunny/Modell/externe KI nutzbar.
+3. CODEX-MH-01 als Prüfauftrag vorbereiten.
+4. CODEX-MH-02 als Prüfauftrag vorbereiten.
+5. CODEX-MH-03 als ersten UI-Optimierungsauftrag vorbereiten.
+6. Datenschutzbefunde mit dem Sicherheitsbranch abgleichen.
+7. Barrierefreiheit und Nutzertests in WORK-01-A/V aufnehmen.
+8. Beide Entwicklungsrichtungen parallel und kontrolliert fortführen; Brain höchste technische Priorität.
+9. WORK-02-Beschlüsse im Projektgedächtnis dokumentieren.
+## Vorbereitete Arbeitspakete (keine Ausführungsfreigabe)
+Verbindliche Entwurfsgrundlage ist die gelieferte Markdown-Datei. Die folgenden Scope- und Gate-Zusammenfassungen ergänzen sie; vor Ausführung jeweils vollständigen Originalauftrag prüfen und aktuelle Basis, offene PRs, AGENTS.md, FILE_OWNERSHIP.md und CI bestätigen.
+- MH-01 (B01, P0): veraltete Einnahmequittierung, mögliche Überschreibung/Dublette; codex/mh-01-einnahmestatus-pruefung; ausschließlich neue docs/work-02/CODEX-MH-01-REPORT.md und tools/work02/test_mh01_einnahmeprotokoll.py. Read-only Android-Quellprüfung und synthetischer Offline-Beobachtungsvergleich. Selbsttest des Vergleichers ist kein Produktnachweis. Separates GO für isolierte Gerätebeobachtung; bei bestätigtem Fehler separate Fixfreigabe. Prüfe Person, Tag, Slot, Status, Zeit, Menge, Notiz, Wiederholbarkeit.
+- MH-02 (B02, P0): Health-Connect-Import, Ziel-ID und tatsächlicher Abschluss bei Wechsel/Retry/Teilfehler; codex/mh-02-health-import-pruefung; ausschließlich neue docs/work-02/CODEX-MH-02-REPORT.md und tools/work02/test_mh02_importzuordnung.py. Synthetische Offline-Prüfung; keine realen Health-Konten/Daten, kein Anbieterzugriff, kein App-Patch. Separate Geräte- und Fixfreigabe. Zeitabhängige unbeobachtete Fälle offen lassen.
+- MH-03 (B06/B07/B09, P1): lokale Suche im Terminunterlagendialog, Auswahl erhalten, Personenkontext, tatsächliche Plan-Eingaben, eindeutige Speicher-/Verwerf-/Aufgabenaktionen; codex/mh-03-terminunterlagen; ausschließlich app/src/main/java/de/meinhelfer/tag/ui/AppointmentDocs.kt, neue app/src/test/java/de/meinhelfer/tag/ui/AppointmentDocumentSearchTest.kt und docs/work-02/CODEX-MH-03-REPORT.md. Bestehende Suche wiederverwenden, keine Änderung gemeinsam genutzter DocRow-Semantik, kein Host-/Schemaumbau, keine automatische Zuordnung oder Speicherung von Suchtexten. Bei unklarem Hostkontext stoppen. Kein zusätzlicher Pflicht-Tipp für Standardweg; Regression und Gerätevergleich mit/ohne Sunny.
+Alle Pakete Draft-PR-only gegen entwicklung/sunny-2, aktuelle Baseline je Suite erhalten, null Fehler/Fehlschläge/Skips, keine neuen Rechte/Abhängigkeiten/Migrationen/Signierung/Veröffentlichung. Historisch 281 Integrationsausführungen, 329 nur Registry-PR laut Work, unabhängig zu verifizieren. Offene KSP-Diagnose und vorhandene Gates beachten. Bei roter Baseline oder Konflikt anhalten. Parallel nur disjunkte Schreibpfade; keine simultane Geräteprüfung am selben Bestand. Priorität MH-01/02 vor breiter UI-Änderung; MH-03 separat nach Baseline und Dateifreigabe.
+## Datenschutz und Validierung
+WORK-01-G: B03 Klartext-Rückfall, B04 externe KI/Share, B05 Dokumentimport-Personenbindung/Dateireste, B10 Cache/Arbeitskopien/Meldungen/TTS; zusätzlich Hinweis S.31 MedCheck.planKey und Aktualität. Gegen aktuellen entwicklung/backup-security und Integration abgleichen, tatsächliche Diff-/Abnahmelage ermitteln; keine zweite konkurrierende Sicherheitsimplementierung. Keine pauschale Verschlüsselungsbehauptung. B13 Dokumentation nach Abgleich. Fachliche und rechtliche Prüfung offen.
+WORK-01-A/V: B08/B11/B12 und Fälle V1–V6 (Terminsuche, Abbruch, Quittung, Werteimport, Offline/Ablehnung, Lesbarkeit/Stopp); synthetische Profile A/B, große Schrift, TalkBack, Unterbrechung, freiwilliges Vorlesen, Vergleich ohne/mit Sunny; korrektes Ergebnis/Person, Aufwand, Fehler und subjektive Entlastung getrennt erfassen. Keine Rekrutierung, Kontaktaufnahme, echte Pflegeakten oder medizinische Bewertung. Modellbedingung erst nach Brain-/Host-Gates.
+## Abgrenzung
+Planungsbeschlüsse genehmigt; keine CODEX-MH-Ausführung, App-Änderung, Merge, Geräteinstallation, Signierung, Freigabe echter Daten oder öffentliche Originaldatei-Übernahme. Einzelne Befunde unabhängig am aktuellen Code überprüfen. Brain-Fix separat bereits autorisiert, Start noch nicht bestätigt. Keine Änderung der laufenden Registry-Gates.
