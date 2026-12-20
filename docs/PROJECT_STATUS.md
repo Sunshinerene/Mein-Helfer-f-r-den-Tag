@@ -497,3 +497,6 @@ Owner screenshots confirm only Sunny-S1-Protection-Test selected, Contents read/
 
 ## 2026-12-20 – S1.5a-LOCAL-ANDROID-05 account check completed
 Owner confirmed the expected login from GET /user in Termux, token deletion on GitHub and clipboard cleanup. Final token scope and cleanup were not independently observed. Independent REST readback confirms unchanged test repository 1490523290, only main at initial SHA, no tags, rulesets, releases or runs. Both production rulesets disabled. Authenticated Git transport and write/delete permissions remain untested. S1.5b blocked, 0/12. DOC-002 only.
+
+## 2026-12-20 – S1.5a-LOCAL-ANDROID-06 planning only
+Owner approved preparation and DOC-002 documentation. Use existing B05 and T05 controls within S1.5b after separate approval, no extra refs. Plan includes per-step readback, failure handling and cleanup. REST confirms initial test inventory. Current Actions enablement and webhooks unavailable via connector. Owner-side isolation verification remains open. No token, test write, rule activation or execution. S1.5b blocked, 0/12.
