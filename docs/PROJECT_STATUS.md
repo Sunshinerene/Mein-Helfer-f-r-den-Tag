@@ -485,3 +485,6 @@ Recommend existing authorized local Git, owner-managed GitHub UI for temporary r
 
 ## 2026-12-20 – S1.5a-LOCAL-ANDROID-01 local result and -02 preflight
 Owner selected Android. Screenshots show Termux started after reboot, Git 2.56.1, accepted local branch name sunny-local-test and exit 0 for refs/tags/sunny-test format check. Owner approved anonymous HTTPS read probe and DOC-002 documentation. Independent REST identity and baseline confirmed, device result pending. No remote permission inference. S1.5b blocked, 0/12 executed.
+
+## 2026-12-20 – S1.5a-LOCAL-ANDROID-02 PASS for public HTTPS read
+Owner screenshots show successful URL resolution check and Git 2.56.1 ls-remote --symref with prompts and credential helpers disabled. HEAD points to refs/heads/main. Both returned 7b2a07948a55ff0f692a50e0da59582b723c79d3 with exit 0. Independent REST readback confirms unchanged test repository 1490523290, main only, no tags, rulesets, releases or runs. Both production rulesets disabled. Authenticated actor, write/delete capability and cleanup remain open. No further execution authorized. S1.5b blocked, 0/12. DOC-002 only.
