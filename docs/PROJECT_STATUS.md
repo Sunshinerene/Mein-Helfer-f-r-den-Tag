@@ -482,3 +482,6 @@ Owner screenshot and confirmation from 2026-12-15 show republished dedicated tes
 
 ## 2026-12-18 – S1.5a-ALT feasibility review
 Recommend existing authorized local Git, owner-managed GitHub UI for temporary rules and independent REST checks by project coordination. Device, client, actor without bypass and effective permissions remain unverified. See MH04-S1.3 plan for proposed sequence. Connector lacks complete remote tag/ref deletion and cleanup operations. Cloud restriction remains unverified. Only diary 2026-12-17 changed since 3b71bb55. No configuration change, installation, test writes or R4. S1.5b blocked, 0/12 executed. DOC-002 only.
+
+## 2026-12-20 – S1.5a-LOCAL-ANDROID-01 local result and -02 preflight
+Owner selected Android. Screenshots show Termux started after reboot, Git 2.56.1, accepted local branch name sunny-local-test and exit 0 for refs/tags/sunny-test format check. Owner approved anonymous HTTPS read probe and DOC-002 documentation. Independent REST identity and baseline confirmed, device result pending. No remote permission inference. S1.5b blocked, 0/12 executed.
