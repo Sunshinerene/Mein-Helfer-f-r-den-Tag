@@ -494,3 +494,6 @@ Owner accepted the fine-grained PAT plan and authorized draft review and DOC-002
 
 ## 2026-12-20 – S1.5a-LOCAL-ANDROID-04 draft reviewed
 Owner screenshots confirm only Sunny-S1-Protection-Test selected, Contents read/write, required Metadata read-only, zero account permissions. Expiry date 2026-12-21 visible, exact lifetime unverified. Draft only. No token generation or authenticated testing approved. S1.5b blocked, 0/12.
+
+## 2026-12-20 – S1.5a-LOCAL-ANDROID-05 account check completed
+Owner confirmed the expected login from GET /user in Termux, token deletion on GitHub and clipboard cleanup. Final token scope and cleanup were not independently observed. Independent REST readback confirms unchanged test repository 1490523290, only main at initial SHA, no tags, rulesets, releases or runs. Both production rulesets disabled. Authenticated Git transport and write/delete permissions remain untested. S1.5b blocked, 0/12. DOC-002 only.
