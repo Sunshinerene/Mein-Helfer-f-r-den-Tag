@@ -488,3 +488,6 @@ Owner selected Android. Screenshots show Termux started after reboot, Git 2.56.1
 
 ## 2026-12-20 – S1.5a-LOCAL-ANDROID-02 PASS for public HTTPS read
 Owner screenshots show successful URL resolution check and Git 2.56.1 ls-remote --symref with prompts and credential helpers disabled. HEAD points to refs/heads/main. Both returned 7b2a07948a55ff0f692a50e0da59582b723c79d3 with exit 0. Independent REST readback confirms unchanged test repository 1490523290, main only, no tags, rulesets, releases or runs. Both production rulesets disabled. Authenticated actor, write/delete capability and cleanup remain open. No further execution authorized. S1.5b blocked, 0/12. DOC-002 only.
+
+## 2026-12-20 – S1.5a-LOCAL-ANDROID-03 approved, -04 form preparation
+Owner accepted the fine-grained PAT plan and authorized draft review and DOC-002 documentation only. Target only Sunny-S1-Protection-Test for write access, one day maximum, Contents read/write and Metadata read. Public read access remains. Draft UI review pending. No token creation, Termux login, permissions change or test operation authorized. S1.5b blocked, 0/12 executed.
