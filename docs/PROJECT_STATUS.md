@@ -500,3 +500,6 @@ Owner confirmed the expected login from GET /user in Termux, token deletion on G
 
 ## 2026-12-20 – S1.5a-LOCAL-ANDROID-06 planning only
 Owner approved preparation and DOC-002 documentation. Use existing B05 and T05 controls within S1.5b after separate approval, no extra refs. Plan includes per-step readback, failure handling and cleanup. REST confirms initial test inventory. Current Actions enablement and webhooks unavailable via connector. Owner-side isolation verification remains open. No token, test write, rule activation or execution. S1.5b blocked, 0/12.
+
+## 2026-12-20 – ANDROID-07 partial isolation review
+Owner approved inspection and DOC-002 only. REST confirms baseline and admin role of intended account. No current test rulesets. Owner UI checks pending for Actions, hooks, integrations, keys, secrets and branch settings. Future bypass list unverified. No test readiness sign-off. S1.5b blocked, 0/12.
