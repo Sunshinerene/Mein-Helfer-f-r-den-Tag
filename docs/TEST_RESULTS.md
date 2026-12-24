@@ -25,3 +25,13 @@ Owner GO in Chat 00; PR #8 merged into entwicklung/sunny-2 at 3b20278e408741f2ec
 | Rollen und Schutz | Vorgesehenes Konto hat die Rolle `admin`. Beide produktiven S1-Regelwerke sind `disabled`. Keine Aussage zur wirksamen Bypass-Konfiguration künftiger Testregeln. |
 
 Die Abfrage der Läufe belegt nur deren Anzahl. Authentifizierter Git-Transport, Schreib- und Löschrechte, serverseitige Ablehnungen sowie Bereinigung sind offen. Keine APK betroffen. S1.5b bleibt bei 0/12.
+
+## 24.12.2026 – ANDROID-08, Konfigurationsprüfung
+
+| Gegenstand | Nachweis | Befund |
+|---|---|---|
+| Branch | Screenshots und GitHub-API | Nach Korrektur ist die lineare Historie aus und der Schutz gegen Force-Pushes ausgewählt. Die gespeicherten Werte entsprechen dem Soll. Abweichung im Ablauf durch vorzeitiges Speichern. |
+| Tag | Screenshot und Bestätigung der Projektleitung | Disabled, Bypass-Liste leer, zwei getrennte Ziele. Nur Restrict updates, Restrict deletions und Block force pushes ausgewählt. Beide vollständigen Namen laut Rückmeldung, Endungen im Screenshot abgeschnitten. Kein gespeichertes Tag-Regelwerk sichtbar. |
+| Bestand | GitHub-API | Testrepo enthält nur die Ref `main` auf `7b2a07948a55ff0f692a50e0da59582b723c79d3`. Keine Tags, offenen PRs, Releases oder Actions-Läufe. Beide produktiven S1-Regelwerke deaktiviert. |
+
+Kein Nachweis der Schutzwirkung oder der Rechte des späteren Git-Akteurs. Keine Ausführung der zwölf Testfälle.

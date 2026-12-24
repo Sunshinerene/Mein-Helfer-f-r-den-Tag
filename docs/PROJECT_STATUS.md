@@ -515,3 +515,9 @@ Variante B ist gespeichert. Die unabhängige GitHub-Abfrage bestätigt `selected
 ## 2026-12-24 – ANDROID-08, Sollwerte abgeglichen
 
 00/3 hat die Vorbereitung und gemeinsame Sichtprüfung zweier ungespeicherter Testentwürfe sowie DOC-002 freigegeben. Der [Vorlagenabgleich](work-02/MH04-S1.3-Schutztestplan.md#android-08) stimmt mit S1.3 überein. Offen ist die Sichtprüfung der GitHub-Formulare im angemeldeten Konto, zuerst Branch, dann Tag. Die Freigabe umfasst weder Speichern noch Aktivieren. S1.5b bleibt gesperrt, 0/12.
+
+## 2026-12-24 – ANDROID-08, Sichtprüfung mit Abweichung
+
+Beide Formulare wurden geprüft. Im Testrepo ist das Branch-Regelwerk 30459237 bereits gespeichert und deaktiviert. Sein Inhalt entspricht dem Soll. Das Tag-Regelwerk liegt nur als Entwurf vor. Die Speicherung des Branch-Regelwerks ging über die Freigabe zur Sichtprüfung hinaus. Die Zuordnung zum Bedienvorgang ist wahrscheinlich, aber nicht verifiziert.
+
+Offen ist die Entscheidung der Projektleitung, ob der [dokumentierte Iststand](work-02/MH04-S1.3-Schutztestplan.md#android-08) als neue Ausgangslage übernommen wird. Bis zur Klärung keine weiteren Änderungen am Testrepo. S1.5b gesperrt, 0/12.

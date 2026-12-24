@@ -20,3 +20,7 @@ Owner GO in Chat 00; PR #8 merged into entwicklung/sunny-2 at 3b20278e408741f2ec
 Die Projektleitung hat die Repository-Auswahl des Codex Connectors gespeichert und nach unabhängiger Kontrolle die Bestandsaufnahme abgenommen. 00/3 ist als aktive Zentrale abgeglichen. Der Schutztestplan enthält die noch offenen Nachweise und die nächsten getrennten Freigaben.
 
 DOC-002 auf `entwicklung/sunny-2`, Ausgangscommit `bd640dce32c9e3dfba0381c448fe66cffe527ea6`. Die acht Workflow-Dateien enthalten keinen zu dieser reinen Dokumentationsänderung passenden automatischen Auslöser. Kein offener PR auf diesen Zielbranch bearbeitet die fünf betroffenen Dateien. Kein Build oder Schutztest im Auftrag. S1.5b bleibt gesperrt.
+
+## 24.12.2026 – ANDROID-08, Abgleich nach der Formularprüfung
+
+Die abweichenden Häkchen im Branch-Entwurf wurden vor der letzten Sichtprüfung korrigiert. Bei der anschließenden GitHub-Abfrage fiel eine vorzeitige Speicherung auf. Die Projektzentrale hat den Bestand erneut gelesen und die Abweichung dokumentiert. Keine Änderung der Regelwerke durch die Projektzentrale. Nächster Schritt ist die Entscheidung über den deaktivierten Bestand.
