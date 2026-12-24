@@ -28,3 +28,9 @@ Projektleitung bestätigt nach Sichtprüfung GitHub Free und genehmigt die Festl
 
 ## 10.12.2026 – S1.5a-CODEX Ausführungspräferenz und Restrisiko
 Owner wählt Codex Cloud als bevorzugte Ausführungsumgebung und akzeptiert das dokumentierte Restrisiko des verbleibenden Codex Connectors ausschließlich für synthetische Tests unter den definierten Kontrollbedingungen. Separate Umgebung und rein lesender Fähigkeitsnachweis genehmigt. Keine Testausführung, Ref-Anlage, Pushes außerhalb genehmigter Dokumentation, Aktivierung oder Rechteerweiterung. Tatsächlicher Cloud-Zugriff und vollständiger Git-Ausführungs-/Bereinigungsweg noch offen. Weitere Schritte separat freizugeben.
+
+## 24.12.2026 – ANDROID-07, Variante B
+
+Die Projektleitung bestätigt die begrenzte Repository-Auswahl des ChatGPT Codex Connectors für vier Entwicklungsprojekte und das separate S1-Testrepo. Die Auswahl erhält die bisherigen Rechte in diesen fünf Projekten. Sie erteilt keinen Entwicklungsauftrag für andere Projekte. Der Connector bleibt als Integration bei der Isolationsprüfung zu berücksichtigen.
+
+Die Abnahme gilt für die Bestandsaufnahme. ANDROID-08 umfasst die Planung der nächsten Prüfung. Für Speicherung und Aktivierung von Testregeln, Zugangsmittel, Testausführung und Bereinigung sind gesonderte Freigaben erforderlich. Die produktiven Regelwerke bleiben deaktiviert.

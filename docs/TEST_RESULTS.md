@@ -13,3 +13,15 @@ Run https://github.com/Sunshinerene/Mein-Helfer-f-r-den-Tag/actions/runs/4589043
 
 ## 2026-11-27 – CODEX-6B.1 accepted
 Owner GO in Chat 00; PR #8 merged into entwicklung/sunny-2 at 3b20278e408741f2ec18c908a0c42c9c92160956, reviewed head 00d1f0154fb87dd7a9a8a84c225c31adb8d62201. Independent CI run 45900020601: 131 tests, zero failures/errors/skips; build 42s. Three files exclusively sunny-core; 110 baseline tests unchanged, 21 new synthetic tests. No Android changes. Post-merge CI pending. 6B.2 must enforce shared exclusive model access including import/delete, quarantine backend after uncertain cleanup, and verify cooperative cancellation; 6B.3 real device evidence required. No native runtime/device acceptance yet. Steps 4/5 remain open. Next 6B.2 scope requires separate approval.
+
+## 24.12.2026 – ANDROID-07, Bestandsaufnahme abgenommen
+
+| Prüfpunkt | Beleg und Ergebnis |
+|---|---|
+| Isolation | Sichtprüfung der Projektleitung vom 20.12. einschließlich Übergabe aus 00/2. Actions als deaktiviert dokumentiert, Webhooks und Deploy-Keys ohne gemeldete Auffälligkeiten. Keine erneute administrative API-Prüfung dieser Einstellungen. |
+| Einstellungen des Testrepos | Screenshots zeigen keine Actions-Secrets oder -Variablen auf Repository- oder Umgebungsebene, keine Umgebungen, keine weiteren direkten Mitstreiter oder sichtbaren Einladungen und keine klassischen Branchregeln. Die alte Tags-Seite verweist auf Regelwerke. |
+| Connector, Variante B | Am 24.12. nach Speicherung per GitHub-Integration erneut geprüft. Soll und Ist stimmen überein, Modus `selected`, genau fünf vereinbarte Repositories einschließlich Testrepo. |
+| Testbestand per GitHub-API | ID `1490523290`, öffentlich. Einzige Ref `refs/heads/main` auf `7b2a07948a55ff0f692a50e0da59582b723c79d3`, nur `README.md`. Keine Tags, sichtbaren Regelwerke, offenen PRs, Releases oder Actions-Läufe. |
+| Rollen und Schutz | Vorgesehenes Konto hat die Rolle `admin`. Beide produktiven S1-Regelwerke sind `disabled`. Keine Aussage zur wirksamen Bypass-Konfiguration künftiger Testregeln. |
+
+Die Abfrage der Läufe belegt nur deren Anzahl. Authentifizierter Git-Transport, Schreib- und Löschrechte, serverseitige Ablehnungen sowie Bereinigung sind offen. Keine APK betroffen. S1.5b bleibt bei 0/12.
