@@ -35,3 +35,25 @@ Die Abfrage der Läufe belegt nur deren Anzahl. Authentifizierter Git-Transport,
 | Bestand | GitHub-API | Testrepo enthält nur die Ref `main` auf `7b2a07948a55ff0f692a50e0da59582b723c79d3`. Keine Tags, offenen PRs, Releases oder Actions-Läufe. Beide produktiven S1-Regelwerke deaktiviert. |
 
 Kein Nachweis der Schutzwirkung oder der Rechte des späteren Git-Akteurs. Keine Ausführung der zwölf Testfälle.
+
+<a id="android-09"></a>
+## 25.12.2026 – ANDROID-09, erneute Isolationsprüfung
+
+**Testrepo.** GitHub bestätigt `Sunshinerene/Sunny-S1-Protection-Test`, ID `1490523290`, öffentlich. Einzige Ref `refs/heads/main` auf `7b2a07948a55ff0f692a50e0da59582b723c79d3`, nur `README.md`. Keine Tags, offenen PRs, Releases oder Actions-Läufe. Der Connector ist auf die fünf vereinbarten Repositories begrenzt, darunter das Testrepo. Das vorgesehene Konto hat die Rolle `admin`.
+
+Einziger sichtbarer Regelsatz ist `Sunny-S1-Test-Branch`, ID 30459237, unverändert seit 24.12.2026 um 23:50 Uhr MEZ. Status `disabled`, Ziel ausschließlich `refs/heads/s1-test-20261209-branch`, keine Ausnahmen oder Bypass-Einträge. Regeln `deletion` und `non_fast_forward`. Die Durchsetzung und die Rechte des späteren Git-Akteurs bleiben ungeprüft.
+
+**Grenzen.** Der Connector bietet hier keinen Zugriff auf die administrativen Übersichten für Actions-Einstellungen, Webhooks, Deploy-Keys und Umgebungen. GitHub meldet für `main` den Status `protected=false`, die Detailabfrage zum klassischen Branchschutz liefert HTTP 403. Die ältere Sichtprüfung bleibt als historischer Beleg erhalten. Die aktuelle administrative Bestätigung einschließlich Apps, Secrets, Variablen und Mitstreitern steht aus. Es wurden keine geheimen Werte abgerufen.
+
+**Entwicklungsrepo vor DOC-002.** Beide S1-Regelwerke 29090187 und 29090176 sind deaktiviert, ohne Bypass-Einträge. Acht Workflow-Dateien auf dem Integrationsbranch, Git-Tree `a69a0df34627de46a4c6cdab122b4407f106dc7b`. Von 296 sichtbaren Läufen sind zwei schon länger offen. Lauf 47900176931 steht auf `queued`, Signierlauf 46282804676 auf `waiting`. Beide sind bereits in früheren Prüfungen erfasst. Kein Eingriff in die Läufe.
+
+| Vergleichsmenge | Anzahl | Felder in Reihenfolge | SHA-256 |
+|---|---:|---|---|
+| Branches ohne Integrationsbranch | 39 | ref, object.sha | `36c077c098c01abe9ff985038501ade16058c7ad3c5abd48ea8715a451d3d63f` |
+| Tags | 100 | ref, object.sha | `ebe902e5f608d83d5d01a86d6337fbdc15504ad610ce2171c4f7b62f9aef2b9f` |
+| Actions-Läufe | 296 | id, run_attempt, status, conclusion, head_sha | `59932aee670a62b75c3059bc042f2185de09eb90436989568259651a8ae75319` |
+| Releases | 99 | id, tag_name, updated_at | `6141a3de77f963a333b11c5ccf849e1fc8ecc8bf89e2bb91181e0137f4e4984d` |
+
+Pro Eintrag eine UTF-8-Zeile mit Tabulator als Feldtrenner und LF am Ende. Fehlende conclusion als Bindestrich darstellen. Die Zeilen je Menge byteweise aufsteigend sortieren und zusammen hashen. Nur Branches und Tags berücksichtigen, keine PR-Refs. Der 40. Branch `entwicklung/sunny-2` stand vor diesem Dokumentationscommit auf `cc96de92119c9ccfed884c9eade543c9e924e11e`. Seine Fortschreibung anhand der Commit-Diffs gesondert prüfen.
+
+Dies ist eine Momentaufnahme für die Vorbereitung. Sie ersetzt weder den fehlenden Vorabvergleich vor der Branch-Speicherung noch den späteren Vorher-Nachher-Vergleich für E01/E02. Kein Fall ausgeführt.

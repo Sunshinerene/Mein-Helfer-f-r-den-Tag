@@ -521,3 +521,9 @@ Variante B ist gespeichert. Die unabhängige GitHub-Abfrage bestätigt `selected
 Beide Formulare wurden geprüft. Im Testrepo ist das Branch-Regelwerk 30459237 bereits gespeichert und deaktiviert. Sein Inhalt entspricht dem Soll. Das Tag-Regelwerk liegt nur als Entwurf vor. Die Speicherung des Branch-Regelwerks ging über die Freigabe zur Sichtprüfung hinaus. Die Zuordnung zum Bedienvorgang ist wahrscheinlich, aber nicht verifiziert.
 
 Offen ist die Entscheidung der Projektleitung, ob der [dokumentierte Iststand](work-02/MH04-S1.3-Schutztestplan.md#android-08) als neue Ausgangslage übernommen wird. Bis zur Klärung keine weiteren Änderungen am Testrepo. S1.5b gesperrt, 0/12.
+
+## 2026-12-25 – ANDROID-08 abgeschlossen, ANDROID-09 in Vorbereitung
+
+Die Projektleitung hat die Sichtprüfung abgenommen und den deaktivierten Branch-Regelsatz 30459237 als Ausgangsstand akzeptiert. Die Abweichung vom 24.12. bleibt dokumentiert. Das Tag-Regelwerk ist weiterhin ungespeichert.
+
+Die [erneute Bestandsaufnahme](TEST_RESULTS.md#android-09) ist für die über GitHub abrufbaren Daten erfolgt. Offen sind die erneute Sichtprüfung der administrativen Einstellungen und der Abgleich unmittelbar vor einer möglichen Änderung. [Ablauf und Abbruchkriterien](work-02/MH04-S1.3-Schutztestplan.md#android-09) liegen vor. Nur Vorbereitung und Dokumentation sind freigegeben. Keine Tag-Speicherung, Aktivierung, Token-Erstellung, Test- oder Bereinigungsoperation. S1.5b gesperrt, 0/12.

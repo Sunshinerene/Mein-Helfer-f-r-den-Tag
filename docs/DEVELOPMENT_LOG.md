@@ -24,3 +24,9 @@ DOC-002 auf `entwicklung/sunny-2`, Ausgangscommit `bd640dce32c9e3dfba0381c448fe6
 ## 24.12.2026 – ANDROID-08, Abgleich nach der Formularprüfung
 
 Die abweichenden Häkchen im Branch-Entwurf wurden vor der letzten Sichtprüfung korrigiert. Bei der anschließenden GitHub-Abfrage fiel eine vorzeitige Speicherung auf. Die Projektzentrale hat den Bestand erneut gelesen und die Abweichung dokumentiert. Keine Änderung der Regelwerke durch die Projektzentrale. Nächster Schritt ist die Entscheidung über den deaktivierten Bestand.
+
+## 25.12.2026 – S1.5a-LOCAL-ANDROID-09
+
+00/3 hat die Sichtprüfung von ANDROID-08 abgeschlossen. Die erneute lesende Prüfung bestätigt die bestehende deaktivierte Branchregel. Die Projektzentrale hat den Bestand für spätere Vergleiche erfasst und die Kontrolle vor und nach einer möglichen Tag-Speicherung geplant.
+
+DOC-002 auf `entwicklung/sunny-2` ab `cc96de92119c9ccfed884c9eade543c9e924e11e`. Keine Überschneidung der fünf Dokumentationspfade mit offenen PRs auf diesem Zielbranch. Die acht Workflow-Dateien enthalten für diesen Dokumentationscommit keinen passenden Auslöser. Testrepo und Einstellungen blieben unangetastet.
