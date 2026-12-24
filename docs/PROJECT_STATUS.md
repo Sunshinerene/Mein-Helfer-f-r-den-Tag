@@ -511,3 +511,7 @@ Die Projektleitung hat in 00/3 die Bestandsaufnahme abgenommen und die Planung v
 Variante B ist gespeichert. Die unabhängige GitHub-Abfrage bestätigt `selected` und die exakte Auswahl der fünf vereinbarten Repositories einschließlich des Testrepos. Die [Befunde](TEST_RESULTS.md) trennen Sichtprüfung und API-Nachweise. Die beiden produktiven S1-Regelwerke sind deaktiviert.
 
 **S1.5b bleibt gesperrt, 0 von 12 Fällen ausgeführt.** Nächster Entscheidungspunkt ist die Prüfung zweier ungespeicherter Regelentwürfe ausschließlich im Testrepo gemäß [ANDROID-08](work-02/MH04-S1.3-Schutztestplan.md#android-08). Kein Token, keine Testregel, keine Aktivierung und keine Testoperation freigegeben.
+
+## 2026-12-24 – ANDROID-08, Sollwerte abgeglichen
+
+00/3 hat die Vorbereitung und gemeinsame Sichtprüfung zweier ungespeicherter Testentwürfe sowie DOC-002 freigegeben. Der [Vorlagenabgleich](work-02/MH04-S1.3-Schutztestplan.md#android-08) stimmt mit S1.3 überein. Offen ist die Sichtprüfung der GitHub-Formulare im angemeldeten Konto, zuerst Branch, dann Tag. Die Freigabe umfasst weder Speichern noch Aktivieren. S1.5b bleibt gesperrt, 0/12.
