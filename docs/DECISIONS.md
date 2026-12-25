@@ -40,3 +40,9 @@ Die Abnahme gilt für die Bestandsaufnahme. ANDROID-08 umfasst die Planung der n
 Die Projektleitung nimmt die Sichtprüfung beider Formulare ab. Das am 24.12. vorzeitig gespeicherte, deaktivierte Testregelwerk 30459237 bleibt bestehen. Für weitere Vergleiche gilt dieser dokumentierte Zustand. Die Entscheidung ändert die damalige Freigabegrenze nicht und enthält keine Aussage zur tatsächlichen Schutzwirkung.
 
 Für ANDROID-09 sind die erneute Isolationsprüfung, die Vorbereitung der kontrollierten Tag-Speicherung und die zugehörige Dokumentation genehmigt. Die Tag-Speicherung selbst ist eine separate Entscheidung.
+
+## 25.12.2026 – ANDROID-10, begrenzte Freigabe in 00/3
+
+Nach Abnahme von ANDROID-09 darf genau ein deaktiviertes Tag-Regelwerk gemäß dem geprüften Entwurf im Testrepo gespeichert werden. Die bestehende Branchregel 30459237 bleibt unverändert. Bei einem bereits vorhandenen Tag-Regelwerk, unklarem Speicherausgang oder Abweichungen ausschließlich den Bestand prüfen und den Befund melden. Nach der Speicherung beide Regelwerke unabhängig abgleichen und gemäß DOC-002 dokumentieren.
+
+Keine Aktivierung, keine tatsächlichen Tags, keine Zugangsmittel, Tests, Rücknahme oder Änderungen an produktiven Regelwerken.

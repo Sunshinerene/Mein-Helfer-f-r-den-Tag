@@ -533,3 +533,7 @@ Die [erneute Bestandsaufnahme](TEST_RESULTS.md#android-09) ist für die über Gi
 Die [Sichtprüfung und der Vergleich mit GitHub](TEST_RESULTS.md#android-09-sichtpruefung) zeigen keine neue Abweichung vom akzeptierten Stand. Im Testrepo ist weiterhin nur die deaktivierte Branchregel 30459237 gespeichert.
 
 Offen ist die Entscheidung der Projektleitung über die einmalige deaktivierte Speicherung von `Sunny-S1-Test-Tag` nach erneuter Bestands- und Formularkontrolle. Die [Grenzen für die Nachprüfung und eine mögliche Rücknahme](work-02/MH04-S1.3-Schutztestplan.md#android-09) bleiben bestehen. Keine Speicher- oder Ausführungsfreigabe. S1.5b gesperrt, 0/12.
+
+## 2026-12-25 – ANDROID-09 abgenommen, ANDROID-10 freigegeben
+
+Die Projektleitung hat die Gegenprüfung abgenommen. Freigegeben ist die einmalige Speicherung von `Sunny-S1-Test-Tag` im Testrepo 1490523290 nach erneutem Sollabgleich, ausschließlich deaktiviert. Die Speicherung und der unabhängige Nachweis stehen noch aus. [Prüfprotokoll](work-02/MH04-S1.3-Schutztestplan.md#android-10). Die übrigen Freigabegrenzen gelten weiter. S1.5b gesperrt, 0/12.
