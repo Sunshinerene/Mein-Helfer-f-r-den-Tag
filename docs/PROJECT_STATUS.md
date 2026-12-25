@@ -549,3 +549,7 @@ Die einmalige Speicherung ist erfolgt. Die fachliche Abnahme durch die Projektle
 00/3 hat die deaktiviert gespeicherte Testkonfiguration abgenommen. Die [Planung für alle zwölf Fälle](work-02/MH04-S1.3-Schutztestplan.md#android-11) ordnet Aufbau, Aktivierung, Kontrollen, Abbruch und Rücknahme. [Prüfstand](TEST_RESULTS.md#android-11) unverändert. **S1.5b gesperrt, 0/12 ausgeführt.**
 
 Offen sind die Abnahme der Planung und als nächster Vorschlag die rein lesende Prüfung der lokalen Git-Einstellungen in Termux ohne Zugangsdaten. Die tatsächlichen Schreib- und Löschrechte müssen später B05 und T05 belegen. Keine Freigabe für Token, Aufbau, Aktivierung, Testbetrieb oder Bereinigung.
+
+## 2026-12-25 – ANDROID-11 abgenommen, ANDROID-12 in Arbeit
+
+Die Projektleitung hat die Planung abgenommen. Freigegeben ist die lokale Vorprüfung in Termux ohne Anmeldung oder Konfigurationsänderung. Der [Prüfblock wurde mit synthetischen Fällen erprobt](TEST_RESULTS.md#android-12). Das Ergebnis vom Gerät steht aus. [Prüfumfang und Grenzen](work-02/MH04-S1.3-Schutztestplan.md#android-12). Kein Testaufbau. S1.5b bleibt bei 0/12.

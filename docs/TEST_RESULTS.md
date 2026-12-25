@@ -106,3 +106,10 @@ Nur `main` auf dem bekannten Initialcommit mit README. Keine Tags, offenen PRs, 
 Beide produktiven Regelwerke bleiben deaktiviert. Alle vier [Vergleichswerte aus ANDROID-09](#android-09) stimmen vor DOC-002 überein. Weiterhin 39 weitere Branches, 100 Tags, 296 Läufe und 99 Releases. Der Workflow-Baum ist unverändert. 47900176931 bleibt `queued`, 46282804676 bleibt `waiting`. Der Connector unterstützt hier die separate Abfrage aktiver Regeln über `rules/branches` für den Integrationsbranch nicht. Der Branchdatensatz meldet `protected=false` und `protection.enabled=false`. Die Regelliste einschließlich übergeordneter Regeln enthält ausschließlich die beiden deaktivierten S1-Regelwerke.
 
 B05 und T05 erfordern praktische Nachweise. B01–B04 und T01–T04 benötigen zusätzlich die geprüfte aktive Testkonfiguration und ihre jeweiligen Ausgangs-Refs. E01 und E02 benötigen ein neues vollständiges Vorher-Nachher-Protokoll. Die jetzige Momentaufnahme zählt für keinen Fall als Durchführung.
+
+<a id="android-12"></a>
+## 25.12.2026 – ANDROID-12, Vorprüfung außerhalb des Geräts
+
+Bash 5.2.37, Git 2.56.1, Linux. 20 von 20 synthetischen Prüfungen lieferten genau die erwartete Statuszeile und den erwarteten Exitcode, ohne Fehlerausgabe. Zwei unauffällige Konfigurationen lieferten OK. Die übrigen 18 Fälle stoppten bei einer abweichenden Git-Auflösung, Umgebungsvariablen, Hinweisen auf Anmeldedateien, Einbindungen, URL-Umschreibungen, alternativen Zielen, HTTP-Headern, Anmeldehilfen, automatischen Aktionen oder fehlerhafter Konfiguration. Die Prüfung deckt die ausgewählten Beispiele ab. Sie belegt weder den Zustand des Android-Geräts noch eine Schutzwirkung von GitHub.
+
+GitHub vor DOC-002 wie bei ANDROID-11. Testrepo nur mit dem unveränderten Initialstand auf `main`, keine Tags, offenen PRs, Läufe oder Releases. Beide Testregeln unverändert deaktiviert. Die vier [Vergleichswerte](#android-09) im Entwicklungsrepo stimmen überein. Lauf 47900176931 bleibt `queued`, Signierlauf 46282804676 bleibt `waiting`. Kein Ergebnis für S1.5b.

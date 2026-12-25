@@ -48,3 +48,9 @@ DOC-002 auf `entwicklung/sunny-2` ab `4132f28c83e9a3b6ddf6280bc93a340f8d965b87`.
 00/3 hat ANDROID-10 abgenommen. Akteur und Rollen eingeordnet, die zwölf Fälle aus S1.3 mit ANDROID-06 abgeglichen und die Bedingungen für Abbruch und Bereinigung konkretisiert. GitHub-Daten lesend überprüft. Keine Anmeldung auf dem Gerät, keine Änderung im Testrepo und keine Testausführung.
 
 DOC-002 auf `entwicklung/sunny-2` ab `53563d9c93483c8c9d21c4057dfc18386b85b330`. Fünf Dokumentationsdateien im Zuständigkeitsbereich der Projektzentrale. Keine Überschneidung mit den sieben offenen PRs auf diesem Zielbranch. Kein passender automatischer Auslöser in den acht Workflows. Branchschutz laut Branchabfrage aus, beide produktiven Regelwerke deaktiviert. Kein Build vorgesehen.
+
+## 25.12.2026 – ANDROID-12, Vorbereitung
+
+00/3 hat die Abnahme von ANDROID-11 und die Freigabe zur lokalen Vorprüfung festgehalten. Der Prüfblock wurde außerhalb des Geräts in temporären, synthetischen Benutzerverzeichnissen geprüft. Keine Ausführung im Testrepo. Kein Build.
+
+DOC-002 auf `entwicklung/sunny-2` ab `cc44b6c2cd3da7ce83547b6fe01f03c1151c93d3`. Die fünf Dokumentationsdateien überschneiden sich mit keinem der sieben offenen PRs auf diesem Zielbranch. Kein passender automatischer Auslöser in den acht Workflows. Der Branchdatensatz meldet keinen aktiven Schutz. Beide produktiven Regelwerke sind deaktiviert.

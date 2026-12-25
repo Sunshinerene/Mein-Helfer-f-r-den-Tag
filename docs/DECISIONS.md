@@ -52,3 +52,7 @@ Keine Aktivierung, keine tatsächlichen Tags, keine Zugangsmittel, Tests, Rückn
 Die Projektleitung in 00/3 nimmt die nachgeprüfte Speicherung des deaktivierten Tag-Regelwerks 30464408 bei unveränderter Branchregel 30459237 ab. Die frühere Abweichung beim Speichern der Branchregel bleibt dokumentiert. Die Abnahme betrifft die Konfiguration. Die praktische Wirkung bleibt offen.
 
 ANDROID-11 umfasst die Bewertung des Testakteurs und der Berechtigungen, die Reihenfolge von Aufbau und Aktivierung, die Prüfung von Abbruch und Bereinigung sowie die Bereitschaft der zwölf Fälle. Keine Freigabe für neue Zugangsmittel, Änderungen im Testrepo, Aktivierung, Testausführung oder Löschung. Die produktiven Regeln bleiben deaktiviert.
+
+## 25.12.2026 – Freigabe der Termux-Vorprüfung in 00/3
+
+Die Projektleitung nimmt ANDROID-11 als Planung für die zwölf Fälle ab. ANDROID-12 erlaubt die lesende Prüfung der lokalen Git-Einstellungen auf Umleitungen, zusätzliche Ziele, automatische Aktionen und Hinweise auf gespeicherte Anmeldungen ohne Auslesen von Geheimnissen. Die Eignung für den späteren isolierten Aufbau ist zu bewerten. Dokumentation gemäß DOC-002. Keine Zugangsmittel, Konfigurationsänderungen, Aktivierung, Testausführung oder Bereinigung genehmigt.
