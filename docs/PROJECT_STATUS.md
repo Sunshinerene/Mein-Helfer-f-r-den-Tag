@@ -537,3 +537,9 @@ Offen ist die Entscheidung der Projektleitung über die einmalige deaktivierte S
 ## 2026-12-25 – ANDROID-09 abgenommen, ANDROID-10 freigegeben
 
 Die Projektleitung hat die Gegenprüfung abgenommen. Freigegeben ist die einmalige Speicherung von `Sunny-S1-Test-Tag` im Testrepo 1490523290 nach erneutem Sollabgleich, ausschließlich deaktiviert. Die Speicherung und der unabhängige Nachweis stehen noch aus. [Prüfprotokoll](work-02/MH04-S1.3-Schutztestplan.md#android-10). Die übrigen Freigabegrenzen gelten weiter. S1.5b gesperrt, 0/12.
+
+## 2026-12-25 – ANDROID-10, deaktivierte Speicherung nachgeprüft
+
+Im Testrepo 1490523290 liegt zusätzlich zur unveränderten Branchregel 30459237 genau ein neues Tag-Regelwerk mit ID 30464408 vor. Die [unabhängige Nachprüfung](TEST_RESULTS.md#android-10) bestätigt sämtliche Sollfelder und den unveränderten Vergleichsbestand im geprüften Umfang. Beide Testregelwerke und beide produktiven S1-Regelwerke sind deaktiviert.
+
+Die einmalige Speicherung ist erfolgt. Die fachliche Abnahme durch die Projektleitung steht aus. Keine Aktivierung, keine weiteren Schreibvorgänge im Testrepo und keine Testfreigabe. S1.5b bleibt bei 0/12.

@@ -76,3 +76,22 @@ Die Projektleitung hat die Einstellungsübersichten des Testrepos zwischen 00:52
 Die erneute GitHub-Abfrage bestätigt für das Testrepo 1490523290 ausschließlich `main` am dokumentierten Initialstand mit `README.md`. Keine Tags, offenen PRs, Releases oder Actions-Läufe. Nur Regelwerk 30459237 ist vorhanden, unverändert deaktiviert und ohne Bypass-Einträge. Der Connector bleibt auf die fünf vereinbarten Repositories eingestellt.
 
 Vor der Fortschreibung von `eb49b034f85d78252fe75c169416f18cc02dd570` stimmen alle vier oben dokumentierten Prüfsummen überein. Beide produktiven Regelwerke sind deaktiviert. Der Workflow-Verzeichnisbaum ist unverändert. Die zwei bekannten offenen Läufe behalten ihren Status. Die Gegenprüfung belegt den aktuellen Bestand. Die Durchsetzung der Regeln sowie Schreib- und Löschrechte bleiben ungeprüft.
+
+<a id="android-10"></a>
+## 25.12.2026 – ANDROID-10, Konfigurationsprüfung bestanden
+
+Nachweis durch die GitHub-Ansichten der Projektleitung und unabhängige Abfrage der Regelliste und beider Detaildatensätze im Testrepo `Sunshinerene/Sunny-S1-Protection-Test` (ID 1490523290). GitHub führt die Tag-Regel seit 01:15:58 Uhr MEZ. Gegenüber dem dokumentierten Ausgangsstand kam nur diese Regel hinzu.
+
+| Merkmal | Sunny-S1-Test-Branch | Sunny-S1-Test-Tag |
+|---|---|---|
+| ID und Typ | 30459237, branch | 30464408, tag |
+| Status | disabled | disabled |
+| Exakte Ziele | `refs/heads/s1-test-20261209-branch` | `refs/tags/s1-test-20261209-tag-a` und `refs/tags/s1-test-20261209-tag-b` |
+| Regeln | `deletion`, `non_fast_forward` | `deletion`, `non_fast_forward`, `update` |
+| Ausschlüsse und Bypass-Liste | beide leer | beide leer |
+
+Die Branchregel hat weiterhin den Änderungszeitpunkt vom 24.12. um 23:50:31 Uhr MEZ. Es gibt keine weiteren sichtbaren Regelwerke. Die einzige Ref ist `refs/heads/main` auf `7b2a07948a55ff0f692a50e0da59582b723c79d3`. Der Baum enthält nur `README.md`. Keine Tags, offenen PRs, Releases oder Actions-Läufe. Damit passt die Anzeige „0 Ziele“ zu beiden Zieldefinitionen.
+
+Die produktiven Regelwerke 29090187 und 29090176 sind unverändert deaktiviert. Die vier [Prüfsummen aus ANDROID-09](#android-09) stimmen für 39 weitere Branches, 100 Tags, 296 Workflow-Läufe und 99 Releases überein. Der Integrationsbranch stand vor diesem Nachtrag auf `4132f28c83e9a3b6ddf6280bc93a340f8d965b87`. Der Baum der acht Workflow-Dateien ist unverändert. Lauf 47900176931 steht weiterhin auf `queued`, Signierlauf 46282804676 auf `waiting`.
+
+Die Prüfung erfasst die Konfiguration. Die tatsächliche Durchsetzung, die Rechte des späteren Git-Akteurs und die Bereinigung sind offen. Keine Wertung als E01/E02 oder sonstiger Schutztest.
