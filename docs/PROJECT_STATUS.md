@@ -563,3 +563,9 @@ Noch offen sind die Abnahme durch die Projektleitung und die Entscheidung über 
 ## 2026-12-25 – ANDROID-12 abgenommen, ANDROID-13 freigegeben
 
 00/3 hat die lokale Vorprüfung abgenommen. Freigegeben sind ein einmaliger anonymer Klon von `main` des Testrepos in ein neues privates Termux-Verzeichnis und die [lokale Gegenprüfung](work-02/MH04-S1.3-Schutztestplan.md#android-13). [GitHub-Abgleich und technische Vorprüfung](TEST_RESULTS.md#android-13) abgeschlossen. Der Nachweis vom Gerät steht aus. Keine Freigabe für Token, Test-Commits, Push, Regelaktivierung, Schutztests oder Bereinigung. S1.5b bleibt bei 0/12.
+
+## 2026-12-25 – ANDROID-13, Klon und lokaler Vergleich bestanden
+
+Die [Geräterückmeldung und GitHub-Gegenprüfung](TEST_RESULTS.md#android-13-geraet) stimmen überein. Die Kopie in `sunny-s1-a13` bleibt ohne Checkout erhalten. Die Freigabe für den einmaligen Klon ist ausgeschöpft. Kein weiterer Klon und keine Änderung am Testrepo.
+
+Die fachliche Abnahme und der [Beginn des Ausgangsvergleichs für E01/E02](work-02/MH04-S1.3-Schutztestplan.md#android-13-geraet) stehen zur Entscheidung. S1.5b bleibt bei 0/12. Kein Nachweis von Schreibrechten oder Regelwirkung.

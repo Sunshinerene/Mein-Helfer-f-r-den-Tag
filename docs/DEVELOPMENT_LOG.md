@@ -66,3 +66,9 @@ DOC-002 auf `entwicklung/sunny-2` ab `d407354406386fa87746950dd445bc2c09c66058`.
 Die Projektzentrale hat das öffentliche Testrepo anhand der ID und der vollständigen Commit-ID geprüft. Den Termux-Ablauf mit einem lokalen synthetischen HTTPS-Repository erprobt. Kein Zugriff auf das Gerät. Keine Änderung im Testrepo.
 
 DOC-002 auf `entwicklung/sunny-2` ab `8ce0aa7edc982c741f17bdd6e0e7fb81d3e18ada`. Die fünf Dokumentationsdateien überschneiden sich mit keinem der sieben offenen PRs auf diesem Zielbranch. Kein passender automatischer Auslöser in den acht unveränderten Workflows. Branchdatensatz ohne aktiven Schutz, beide produktiven Regelwerke deaktiviert. Kein Build vorgesehen.
+
+## 25.12.2026 – ANDROID-13, Nachkontrolle
+
+00/3 hat die Ergebniszeile der Termux-Ausgabe ausgewertet und den GitHub-Stand erneut lesend geprüft. Kein Screenshot oder Terminalverlauf im Repository. Keine Änderungen im Testrepo.
+
+DOC-002 auf `entwicklung/sunny-2` ab `5ffce0f8035c5ce304ab1447a6c43e04c5a732c6`. Die vier Dokumentationsdateien überschneiden sich mit keinem der sieben offenen PRs auf diesem Zielbranch. Kein passender automatischer Auslöser in den acht unveränderten Workflows. Branchdatensatz ohne aktiven Schutz, beide produktiven Regelwerke deaktiviert. Kein Build vorgesehen.
