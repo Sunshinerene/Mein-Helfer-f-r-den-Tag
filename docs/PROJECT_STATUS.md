@@ -527,3 +527,9 @@ Offen ist die Entscheidung der Projektleitung, ob der [dokumentierte Iststand](w
 Die Projektleitung hat die Sichtprüfung abgenommen und den deaktivierten Branch-Regelsatz 30459237 als Ausgangsstand akzeptiert. Die Abweichung vom 24.12. bleibt dokumentiert. Das Tag-Regelwerk ist weiterhin ungespeichert.
 
 Die [erneute Bestandsaufnahme](TEST_RESULTS.md#android-09) ist für die über GitHub abrufbaren Daten erfolgt. Offen sind die erneute Sichtprüfung der administrativen Einstellungen und der Abgleich unmittelbar vor einer möglichen Änderung. [Ablauf und Abbruchkriterien](work-02/MH04-S1.3-Schutztestplan.md#android-09) liegen vor. Nur Vorbereitung und Dokumentation sind freigegeben. Keine Tag-Speicherung, Aktivierung, Token-Erstellung, Test- oder Bereinigungsoperation. S1.5b gesperrt, 0/12.
+
+## 2026-12-25 – ANDROID-09, administrative Gegenprüfung abgeschlossen
+
+Die [Sichtprüfung und der Vergleich mit GitHub](TEST_RESULTS.md#android-09-sichtpruefung) zeigen keine neue Abweichung vom akzeptierten Stand. Im Testrepo ist weiterhin nur die deaktivierte Branchregel 30459237 gespeichert.
+
+Offen ist die Entscheidung der Projektleitung über die einmalige deaktivierte Speicherung von `Sunny-S1-Test-Tag` nach erneuter Bestands- und Formularkontrolle. Die [Grenzen für die Nachprüfung und eine mögliche Rücknahme](work-02/MH04-S1.3-Schutztestplan.md#android-09) bleiben bestehen. Keine Speicher- oder Ausführungsfreigabe. S1.5b gesperrt, 0/12.

@@ -57,3 +57,22 @@ Einziger sichtbarer Regelsatz ist `Sunny-S1-Test-Branch`, ID 30459237, unveränd
 Pro Eintrag eine UTF-8-Zeile mit Tabulator als Feldtrenner und LF am Ende. Fehlende conclusion als Bindestrich darstellen. Die Zeilen je Menge byteweise aufsteigend sortieren und zusammen hashen. Nur Branches und Tags berücksichtigen, keine PR-Refs. Der 40. Branch `entwicklung/sunny-2` stand vor diesem Dokumentationscommit auf `cc96de92119c9ccfed884c9eade543c9e924e11e`. Seine Fortschreibung anhand der Commit-Diffs gesondert prüfen.
 
 Dies ist eine Momentaufnahme für die Vorbereitung. Sie ersetzt weder den fehlenden Vorabvergleich vor der Branch-Speicherung noch den späteren Vorher-Nachher-Vergleich für E01/E02. Kein Fall ausgeführt.
+
+<a id="android-09-sichtpruefung"></a>
+### 25.12.2026 – ANDROID-09, administrative Sichtprüfung und Nachkontrolle
+
+Die Projektleitung hat die Einstellungsübersichten des Testrepos zwischen 00:52 und 00:59 Uhr MEZ vorgelegt. Die Sichtprüfung ergänzt die API-Abfragen bei den zuvor nicht abrufbaren Einstellungen.
+
+| Bereich | Befund auf den Screenshots |
+|---|---|
+| GitHub Actions | „Aktionen deaktivieren“ ausgewählt |
+| Webhooks und Deploy-Keys | Keine Repository-Webhooks aufgeführt, keine Deploy-Keys |
+| GitHub Apps | Ausschließlich ChatGPT Codex Connector aufgeführt |
+| Direkter Zugang | 0 weitere Mitstreiter, keine sichtbaren Einladungen |
+| Actions-Secrets und -Variablen | Jeweils keine Einträge auf Repository- oder Umgebungsebene |
+| Umgebungen | Keine vorhanden |
+| Klassischer Branchschutz | Keine klassischen Regeln aufgeführt |
+
+Die erneute GitHub-Abfrage bestätigt für das Testrepo 1490523290 ausschließlich `main` am dokumentierten Initialstand mit `README.md`. Keine Tags, offenen PRs, Releases oder Actions-Läufe. Nur Regelwerk 30459237 ist vorhanden, unverändert deaktiviert und ohne Bypass-Einträge. Der Connector bleibt auf die fünf vereinbarten Repositories eingestellt.
+
+Vor der Fortschreibung von `eb49b034f85d78252fe75c169416f18cc02dd570` stimmen alle vier oben dokumentierten Prüfsummen überein. Beide produktiven Regelwerke sind deaktiviert. Der Workflow-Verzeichnisbaum ist unverändert. Die zwei bekannten offenen Läufe behalten ihren Status. Die Gegenprüfung belegt den aktuellen Bestand. Die Durchsetzung der Regeln sowie Schreib- und Löschrechte bleiben ungeprüft.
