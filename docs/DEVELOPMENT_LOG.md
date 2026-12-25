@@ -42,3 +42,9 @@ DOC-002 ab `eb49b034f85d78252fe75c169416f18cc02dd570` auf `entwicklung/sunny-2`.
 Die Projektleitung hat die GitHub-Bestätigung und die Übersicht beider Regelwerke vorgelegt. Die Projektzentrale hat die gespeicherte Konfiguration über die API mit dem freigegebenen Entwurf verglichen. Die Übersicht zeigt für beide Regeln null passende Ziele. Die drei Testnamen sind konfiguriert, die zugehörigen Git-Referenzen existieren noch nicht.
 
 DOC-002 auf `entwicklung/sunny-2` ab `4132f28c83e9a3b6ddf6280bc93a340f8d965b87`. Keine Überschneidungen der vier Dokumentationsdateien mit offenen PRs auf diesem Zielbranch. Für diesen Dokumentationscommit ist in den acht Workflows kein passender automatischer Auslöser vorhanden. Keine Änderung der Testkonfiguration durch die Projektzentrale.
+
+## 25.12.2026 – ANDROID-11, Ausführungsplanung
+
+00/3 hat ANDROID-10 abgenommen. Akteur und Rollen eingeordnet, die zwölf Fälle aus S1.3 mit ANDROID-06 abgeglichen und die Bedingungen für Abbruch und Bereinigung konkretisiert. GitHub-Daten lesend überprüft. Keine Anmeldung auf dem Gerät, keine Änderung im Testrepo und keine Testausführung.
+
+DOC-002 auf `entwicklung/sunny-2` ab `53563d9c93483c8c9d21c4057dfc18386b85b330`. Fünf Dokumentationsdateien im Zuständigkeitsbereich der Projektzentrale. Keine Überschneidung mit den sieben offenen PRs auf diesem Zielbranch. Kein passender automatischer Auslöser in den acht Workflows. Branchschutz laut Branchabfrage aus, beide produktiven Regelwerke deaktiviert. Kein Build vorgesehen.

@@ -46,3 +46,9 @@ Für ANDROID-09 sind die erneute Isolationsprüfung, die Vorbereitung der kontro
 Nach Abnahme von ANDROID-09 darf genau ein deaktiviertes Tag-Regelwerk gemäß dem geprüften Entwurf im Testrepo gespeichert werden. Die bestehende Branchregel 30459237 bleibt unverändert. Bei einem bereits vorhandenen Tag-Regelwerk, unklarem Speicherausgang oder Abweichungen ausschließlich den Bestand prüfen und den Befund melden. Nach der Speicherung beide Regelwerke unabhängig abgleichen und gemäß DOC-002 dokumentieren.
 
 Keine Aktivierung, keine tatsächlichen Tags, keine Zugangsmittel, Tests, Rücknahme oder Änderungen an produktiven Regelwerken.
+
+## 25.12.2026 – ANDROID-10 abgenommen, ANDROID-11 zur Planung freigegeben
+
+Die Projektleitung in 00/3 nimmt die nachgeprüfte Speicherung des deaktivierten Tag-Regelwerks 30464408 bei unveränderter Branchregel 30459237 ab. Die frühere Abweichung beim Speichern der Branchregel bleibt dokumentiert. Die Abnahme betrifft die Konfiguration. Die praktische Wirkung bleibt offen.
+
+ANDROID-11 umfasst die Bewertung des Testakteurs und der Berechtigungen, die Reihenfolge von Aufbau und Aktivierung, die Prüfung von Abbruch und Bereinigung sowie die Bereitschaft der zwölf Fälle. Keine Freigabe für neue Zugangsmittel, Änderungen im Testrepo, Aktivierung, Testausführung oder Löschung. Die produktiven Regeln bleiben deaktiviert.

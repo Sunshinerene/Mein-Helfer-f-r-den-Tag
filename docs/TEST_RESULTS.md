@@ -95,3 +95,14 @@ Die Branchregel hat weiterhin den Änderungszeitpunkt vom 24.12. um 23:50:31 Uhr
 Die produktiven Regelwerke 29090187 und 29090176 sind unverändert deaktiviert. Die vier [Prüfsummen aus ANDROID-09](#android-09) stimmen für 39 weitere Branches, 100 Tags, 296 Workflow-Läufe und 99 Releases überein. Der Integrationsbranch stand vor diesem Nachtrag auf `4132f28c83e9a3b6ddf6280bc93a340f8d965b87`. Der Baum der acht Workflow-Dateien ist unverändert. Lauf 47900176931 steht weiterhin auf `queued`, Signierlauf 46282804676 auf `waiting`.
 
 Die Prüfung erfasst die Konfiguration. Die tatsächliche Durchsetzung, die Rechte des späteren Git-Akteurs und die Bereinigung sind offen. Keine Wertung als E01/E02 oder sonstiger Schutztest.
+
+<a id="android-11"></a>
+## 25.12.2026 – ANDROID-11, Bereitschaft geprüft
+
+**Planung für 12/12 Fälle, Ausführung 0/12.** GitHub bestätigt im Testrepo 1490523290 die Rolle `admin` für das vorgesehene Eigentümerkonto. Regelwerke 30459237 und 30464408 stimmen einschließlich Änderungszeiten mit [ANDROID-10](#android-10) überein. Beide sind deaktiviert, ohne Bypass-Einträge. `current_user_can_bypass=never` bezieht sich auf den Abfragekontext. Die spätere Git-Sitzung in Termux ist ungeprüft.
+
+Nur `main` auf dem bekannten Initialcommit mit README. Keine Tags, offenen PRs, Releases oder Actions-Läufe im Testrepo. Administrative Angaben zur Isolation stammen aus der bisherigen Sichtprüfung. Vor Ausführung aktualisieren.
+
+Beide produktiven Regelwerke bleiben deaktiviert. Alle vier [Vergleichswerte aus ANDROID-09](#android-09) stimmen vor DOC-002 überein. Weiterhin 39 weitere Branches, 100 Tags, 296 Läufe und 99 Releases. Der Workflow-Baum ist unverändert. 47900176931 bleibt `queued`, 46282804676 bleibt `waiting`. Der Connector unterstützt hier die separate Abfrage aktiver Regeln über `rules/branches` für den Integrationsbranch nicht. Der Branchdatensatz meldet `protected=false` und `protection.enabled=false`. Die Regelliste einschließlich übergeordneter Regeln enthält ausschließlich die beiden deaktivierten S1-Regelwerke.
+
+B05 und T05 erfordern praktische Nachweise. B01–B04 und T01–T04 benötigen zusätzlich die geprüfte aktive Testkonfiguration und ihre jeweiligen Ausgangs-Refs. E01 und E02 benötigen ein neues vollständiges Vorher-Nachher-Protokoll. Die jetzige Momentaufnahme zählt für keinen Fall als Durchführung.
