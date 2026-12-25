@@ -56,3 +56,7 @@ ANDROID-11 umfasst die Bewertung des Testakteurs und der Berechtigungen, die Rei
 ## 25.12.2026 – Freigabe der Termux-Vorprüfung in 00/3
 
 Die Projektleitung nimmt ANDROID-11 als Planung für die zwölf Fälle ab. ANDROID-12 erlaubt die lesende Prüfung der lokalen Git-Einstellungen auf Umleitungen, zusätzliche Ziele, automatische Aktionen und Hinweise auf gespeicherte Anmeldungen ohne Auslesen von Geheimnissen. Die Eignung für den späteren isolierten Aufbau ist zu bewerten. Dokumentation gemäß DOC-002. Keine Zugangsmittel, Konfigurationsänderungen, Aktivierung, Testausführung oder Bereinigung genehmigt.
+
+## 25.12.2026 – ANDROID-12 abgenommen und ANDROID-13 freigegeben
+
+Die Projektleitung hat die lokale Vorprüfung abgenommen. Genehmigt sind der einmalige anonyme HTTPS-Klon des öffentlichen S1-Testrepos auf dem Android-Gerät nach dem Plan aus ANDROID-12 und die Prüfung von Stand, Zielen, lokalen Einstellungen und Hooks. Die Freigabe beschränkt sich auf das neue lokale Verzeichnis und die zugehörige Dokumentation gemäß DOC-002. Keine Token-Erstellung, Schreibvorgänge am Testrepo, Test-Commits, Regelaktivierung, Schutztests oder Löschungen.

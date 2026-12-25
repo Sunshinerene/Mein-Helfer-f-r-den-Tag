@@ -120,3 +120,12 @@ GitHub vor DOC-002 wie bei ANDROID-11. Testrepo nur mit dem unveränderten Initi
 **PASS für die lokale Vorprüfung.** Die von der Projektleitung vorgelegte Termux-Ansicht zeigt nach dem Prüfblock die eigenständige Ausgabe `A12 OK` und die Rückkehr zur Eingabeaufforderung. Der Block meldete keinen Treffer für die geprüften Umgebungsvariablen, Ablageorte und Git-Vorgaben. Der Nachweis beruht auf der angezeigten Ausgabe. Er belegt weder eine vollständig leere Anmeldeumgebung noch den Zustand einer späteren Arbeitskopie oder wirksame Schreibrechte.
 
 GitHub-Gegenprüfung vor DOC-002 wie bei ANDROID-11. Im Testrepo liegt nur `main` auf dem bekannten Initialcommit. Keine Tags, offenen PRs, Läufe oder Releases. Regelwerke 30459237 und 30464408 unverändert deaktiviert, keine Bypass-Einträge. Beide produktiven Regelwerke ebenfalls unverändert deaktiviert. Alle vier [Vergleichswerte aus ANDROID-09](#android-09) stimmen überein. Kein Fall aus S1.5b ausgeführt.
+
+<a id="android-13"></a>
+## 25.12.2026 – ANDROID-13, Vorprüfung ohne Gerät
+
+GitHub liefert für ID 1490523290 das öffentliche Testrepo `Sunshinerene/Sunny-S1-Protection-Test`. Die einzige Ref ist `refs/heads/main` auf `7b2a07948a55ff0f692a50e0da59582b723c79d3`. Einziger Eintrag im Baum ist `README.md`. Keine Tags, offenen PRs, Releases oder Actions-Läufe. Beide Testregeln unverändert deaktiviert. Die vier [Vergleichswerte aus ANDROID-09](#android-09) im Entwicklungsrepo stimmen vor DOC-002 überein.
+
+**Lokale Simulation mit Git 2.56.1 unter Linux.** Eigener HTTPS-Server auf Loopback mit synthetischem Git-Repository, zusätzlichem Branch und Tag. Für diesen Versuch wurden Zieladresse, Commit-ID, Programmpfad und lokales Testzertifikat an die Simulation angepasst. Alle zehn Fälle lieferten das erwartete Ergebnis. Im Erfolgsfall enthielt das neue Verzeichnis nur `.git` und hatte den Modus 0700. Nur der erwartete Branch und sein Gegenstück unter `origin` wurden übernommen. Ein belegter Zielordner stoppte den Ablauf vor dem Netzwerkzugriff. Die übrigen Abbruchfälle waren abweichende Commit-ID, anderes Push-Ziel, Hook-Verzeichnis, eigener Hook-Pfad, zusätzlicher Tag, zweites Remote, HTTP-Weiterleitung und Anmeldeanforderung. Der Testserver sah keine Anmeldedaten oder Push-Anfrage.
+
+Diese Simulation belegt die Prüflogik. Der tatsächliche anonyme Klon auf dem Android-Gerät und dessen lokaler Zustand sind noch offen. Keine Wertung für S1.5b.

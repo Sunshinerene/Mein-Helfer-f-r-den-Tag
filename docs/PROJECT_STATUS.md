@@ -559,3 +559,7 @@ Die Projektleitung hat die Planung abgenommen. Freigegeben ist die lokale Vorpr�
 Die Termux-Ausgabe [`A12 OK`](TEST_RESULTS.md#android-12-geraet) bestätigt die lokale Vorprüfung im vereinbarten Umfang. Für die Vorbereitung einer isolierten Arbeitskopie ist kein Hindernis erkennbar. Die Prüfung der tatsächlichen Arbeitskopie und der Schreibrechte steht aus.
 
 Noch offen sind die Abnahme durch die Projektleitung und die Entscheidung über den [vorgeschlagenen anonymen Klon](work-02/MH04-S1.3-Schutztestplan.md#android-12-geraet). Kein Testaufbau freigegeben. S1.5b bleibt bei 0/12.
+
+## 2026-12-25 – ANDROID-12 abgenommen, ANDROID-13 freigegeben
+
+00/3 hat die lokale Vorprüfung abgenommen. Freigegeben sind ein einmaliger anonymer Klon von `main` des Testrepos in ein neues privates Termux-Verzeichnis und die [lokale Gegenprüfung](work-02/MH04-S1.3-Schutztestplan.md#android-13). [GitHub-Abgleich und technische Vorprüfung](TEST_RESULTS.md#android-13) abgeschlossen. Der Nachweis vom Gerät steht aus. Keine Freigabe für Token, Test-Commits, Push, Regelaktivierung, Schutztests oder Bereinigung. S1.5b bleibt bei 0/12.
