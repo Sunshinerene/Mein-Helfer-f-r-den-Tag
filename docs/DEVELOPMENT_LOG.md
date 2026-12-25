@@ -54,3 +54,9 @@ DOC-002 auf `entwicklung/sunny-2` ab `53563d9c93483c8c9d21c4057dfc18386b85b330`.
 00/3 hat die Abnahme von ANDROID-11 und die Freigabe zur lokalen Vorprüfung festgehalten. Der Prüfblock wurde außerhalb des Geräts in temporären, synthetischen Benutzerverzeichnissen geprüft. Keine Ausführung im Testrepo. Kein Build.
 
 DOC-002 auf `entwicklung/sunny-2` ab `cc44b6c2cd3da7ce83547b6fe01f03c1151c93d3`. Die fünf Dokumentationsdateien überschneiden sich mit keinem der sieben offenen PRs auf diesem Zielbranch. Kein passender automatischer Auslöser in den acht Workflows. Der Branchdatensatz meldet keinen aktiven Schutz. Beide produktiven Regelwerke sind deaktiviert.
+
+## 25.12.2026 – ANDROID-12, Auswertung der Geräterückmeldung
+
+00/3 hat die Ergebniszeile der vorgelegten Termux-Ausgabe ausgewertet und den GitHub-Stand erneut lesend verglichen. Keine Übernahme des Terminalverlaufs oder Bildes ins Repository. Der Gerätebefund schließt die lokale Vorprüfung ab. Keine Ausführung im Testrepo.
+
+DOC-002 auf `entwicklung/sunny-2` ab `d407354406386fa87746950dd445bc2c09c66058`. Vier Dokumentationsdateien ohne Überschneidung mit den sieben offenen PRs auf diesem Zielbranch. Die acht Workflow-Dateien sind unverändert und enthalten keinen passenden automatischen Auslöser. Branchschutz laut Branchabfrage aus, beide produktiven Regelwerke deaktiviert. Kein Build vorgesehen.

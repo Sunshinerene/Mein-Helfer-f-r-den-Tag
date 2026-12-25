@@ -113,3 +113,10 @@ B05 und T05 erfordern praktische Nachweise. B01–B04 und T01–T04 benötigen z
 Bash 5.2.37, Git 2.56.1, Linux. 20 von 20 synthetischen Prüfungen lieferten genau die erwartete Statuszeile und den erwarteten Exitcode, ohne Fehlerausgabe. Zwei unauffällige Konfigurationen lieferten OK. Die übrigen 18 Fälle stoppten bei einer abweichenden Git-Auflösung, Umgebungsvariablen, Hinweisen auf Anmeldedateien, Einbindungen, URL-Umschreibungen, alternativen Zielen, HTTP-Headern, Anmeldehilfen, automatischen Aktionen oder fehlerhafter Konfiguration. Die Prüfung deckt die ausgewählten Beispiele ab. Sie belegt weder den Zustand des Android-Geräts noch eine Schutzwirkung von GitHub.
 
 GitHub vor DOC-002 wie bei ANDROID-11. Testrepo nur mit dem unveränderten Initialstand auf `main`, keine Tags, offenen PRs, Läufe oder Releases. Beide Testregeln unverändert deaktiviert. Die vier [Vergleichswerte](#android-09) im Entwicklungsrepo stimmen überein. Lauf 47900176931 bleibt `queued`, Signierlauf 46282804676 bleibt `waiting`. Kein Ergebnis für S1.5b.
+
+<a id="android-12-geraet"></a>
+## 25.12.2026 – ANDROID-12, Befund auf dem Gerät
+
+**PASS für die lokale Vorprüfung.** Die von der Projektleitung vorgelegte Termux-Ansicht zeigt nach dem Prüfblock die eigenständige Ausgabe `A12 OK` und die Rückkehr zur Eingabeaufforderung. Der Block meldete keinen Treffer für die geprüften Umgebungsvariablen, Ablageorte und Git-Vorgaben. Der Nachweis beruht auf der angezeigten Ausgabe. Er belegt weder eine vollständig leere Anmeldeumgebung noch den Zustand einer späteren Arbeitskopie oder wirksame Schreibrechte.
+
+GitHub-Gegenprüfung vor DOC-002 wie bei ANDROID-11. Im Testrepo liegt nur `main` auf dem bekannten Initialcommit. Keine Tags, offenen PRs, Läufe oder Releases. Regelwerke 30459237 und 30464408 unverändert deaktiviert, keine Bypass-Einträge. Beide produktiven Regelwerke ebenfalls unverändert deaktiviert. Alle vier [Vergleichswerte aus ANDROID-09](#android-09) stimmen überein. Kein Fall aus S1.5b ausgeführt.

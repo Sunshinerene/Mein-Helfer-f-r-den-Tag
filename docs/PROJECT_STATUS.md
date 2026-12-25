@@ -553,3 +553,9 @@ Offen sind die Abnahme der Planung und als nächster Vorschlag die rein lesende 
 ## 2026-12-25 – ANDROID-11 abgenommen, ANDROID-12 in Arbeit
 
 Die Projektleitung hat die Planung abgenommen. Freigegeben ist die lokale Vorprüfung in Termux ohne Anmeldung oder Konfigurationsänderung. Der [Prüfblock wurde mit synthetischen Fällen erprobt](TEST_RESULTS.md#android-12). Das Ergebnis vom Gerät steht aus. [Prüfumfang und Grenzen](work-02/MH04-S1.3-Schutztestplan.md#android-12). Kein Testaufbau. S1.5b bleibt bei 0/12.
+
+## 2026-12-25 – ANDROID-12, Geräteprüfung bestanden
+
+Die Termux-Ausgabe [`A12 OK`](TEST_RESULTS.md#android-12-geraet) bestätigt die lokale Vorprüfung im vereinbarten Umfang. Für die Vorbereitung einer isolierten Arbeitskopie ist kein Hindernis erkennbar. Die Prüfung der tatsächlichen Arbeitskopie und der Schreibrechte steht aus.
+
+Noch offen sind die Abnahme durch die Projektleitung und die Entscheidung über den [vorgeschlagenen anonymen Klon](work-02/MH04-S1.3-Schutztestplan.md#android-12-geraet). Kein Testaufbau freigegeben. S1.5b bleibt bei 0/12.
